@@ -127,3 +127,20 @@ v2 = (f'<svg class="cz-dl" viewBox="-132 -40 304 322" role="img" aria-label="心
       f'<defs>{HATCH("hatch-lg")}</defs><use href="#heart-art"/>{layer}{dims2}{legend2}</svg>')
 open(OUT + 'custom-print-v2.svg', 'w').write(v2)
 print('v2', len(v2))
+
+# ---------------- 闔起來的正面（三層疊起：P2 內頁、P3 口袋、P1 封面），viewBox 剛好 120 × 220 ----------------
+def closed_front(suffix):
+    d = ns['DEFS'].replace('id="lin"', f'id="lin-{suffix}"').replace('id="glue"', f'id="glue-{suffix}"').replace('id="sh"', f'id="sh-{suffix}"')
+    s = (f'<svg x="0" y="0" width="120" height="220" viewBox="0 0 120 220" overflow="hidden">{FACE4}</svg>'.replace('url(#lin)', f'url(#lin-{suffix})')
+         + f'<clipPath id="c3-{suffix}"><polygon points="{P(P3)}"/></clipPath><polygon points="{P(P3)}" fill="url(#lin)" filter="url(#sh)"/>'
+         + f'<g clip-path="url(#c3-{suffix})">{FACE5}</g>'
+         + f'<clipPath id="c1-{suffix}"><polygon points="{P(P1)}"/></clipPath><polygon points="{P(P1)}" fill="url(#lin)" filter="url(#sh)"/>'
+         + f'<g clip-path="url(#c1-{suffix})">{FACE1}</g>')
+    s = s.replace('url(#lin)', f'url(#lin-{suffix})').replace('url(#sh)', f'url(#sh-{suffix})')
+    return d, s
+d, s = closed_front('cf')
+open(OUT + 'envelope-closed-front.svg', 'w').write(f'<svg class="env-thumb" viewBox="0 0 120 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">{d}{s}</svg>')
+d, s = closed_front('czf')
+art = recolor(f'<svg xmlns="http://www.w3.org/2000/svg" class="cz-art" role="img" aria-label="三摺口袋酬勞袋正面" viewBox="-3 -3 126 226">{d}{s}</svg>', 'czf')
+open(OUT + 'custom-v1-front.svg', 'w').write(art)
+print('closed front written')

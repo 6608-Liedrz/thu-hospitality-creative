@@ -70,14 +70,8 @@ def foot():
 
 
 def env_thumb():
-    """從摺疊模型取出 1 號面（封面），去掉編號徽章，當作首頁縮圖。"""
-    fold = (PARTS / 'envelope-fold.html').read_text()
-    m = re.search(r'<div class="piece" id="p1">.*?<div class="face front">(<svg.*?</svg>)</div>', fold, re.S)
-    svg = m.group(1)
-    svg = re.sub(r'<g class="num">.*?</g>', '', svg, flags=re.S)
-    svg = re.sub(r'id="(k1b?)"', r'id="t\1"', svg).replace('url(#k1)', 'url(#tk1)').replace('url(#k1b)', 'url(#tk1b)')
-    svg = re.sub(r' width="[^"]+" height="[^"]+"', ' aria-hidden="true"', svg, count=1)
-    return svg
+    """三摺口袋闔起來的正面（P2 內頁、P3 口袋、P1 封面三層），viewBox 剛好 120 × 220，和心形 PNG 同比例。"""
+    return (PARTS / 'envelope-closed-front.svg').read_text()
 
 
 def build():

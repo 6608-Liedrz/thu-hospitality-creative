@@ -327,7 +327,11 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 44px; }
 /* 三：兩個版本並列 */
 .versions { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 64px); margin-top: 48px; }
 .version .stage { aspect-ratio: 4 / 5; }
-.version .stage.heart img { height: 100%; width: auto; max-height: 460px; box-shadow: 0 16px 28px rgba(0, 0, 0, .18); }
+/* 兩款酬勞袋的縮圖一律 120:220、同高、同陰影，並排時大小一致 */
+.env-thumb, .stage img[src*="assets/img/heart/"], .mini img[src*="assets/img/heart/"] { aspect-ratio: 120 / 220; height: 100%; width: auto; box-shadow: 0 12px 24px rgba(0, 0, 0, .16); }
+.version .stage, .shelf .mini { container-type: size; }
+.version .stage .env-thumb, .version .stage img[src*="assets/img/heart/"] { height: min(460px, 100cqh); max-height: none; }
+.shelf .mini .env-thumb, .shelf .mini img[src*="assets/img/heart/"] { height: min(220px, 100cqh); max-height: none; }
 .v-no { font-size: 14px; font-weight: 700; margin: 22px 0 2px; }
 .version h3 { font-size: clamp(22px, 2.1vw, 28px); line-height: 1.45; }
 .points { margin: 14px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
