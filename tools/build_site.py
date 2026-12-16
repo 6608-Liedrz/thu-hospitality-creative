@@ -79,10 +79,22 @@ def build():
         t = re.sub(r'\{\{HEAD:(.*?)\|(.*?)\}\}', lambda m: head(m.group(1), m.group(2)), t)
         t = re.sub(r'\{\{NAV:(\w+)\}\}', lambda m: nav(m.group(1)), t)
         t = t.replace('{{FOOT}}', foot())
+        seen = {}
+
+        def unique(frag, key):
+            # 同一頁插入同一片段兩次以上時，把片段內的 id 加上序號，避免重複
+            n = seen[key] = seen.get(key, 0) + 1
+            if n == 1:
+                return frag
+            for i in set(re.findall(r'id="([^"]+)"', frag)):
+                frag = (frag.replace(f'id="{i}"', f'id="{i}-{n}"').replace(f'url(#{i})', f'url(#{i}-{n})')
+                        .replace(f'aria-labelledby="{i}"', f'aria-labelledby="{i}-{n}"'))
+            return frag
+
         if '{{ENV_THUMB}}' in t:
             cache.setdefault('thumb', env_thumb())
-            t = t.replace('{{ENV_THUMB}}', cache['thumb'])
-        t = re.sub(r'\{\{PART:([\w.-]+)\}\}', lambda m: (PARTS / m.group(1)).read_text(), t)
+            t = re.sub(r'\{\{ENV_THUMB\}\}', lambda m: unique(cache['thumb'], 'thumb'), t)
+        t = re.sub(r'\{\{PART:([\w.-]+)\}\}', lambda m: unique((PARTS / m.group(1)).read_text(), m.group(1)), t)
         t = re.sub(r'(<table class="ledger[^"]*"[^>]*>.*?</table>)', r'<div class="scroll-x">\1</div>', t, flags=re.S)
         assert '{{' not in t, f'{href}: 尚有未替換的模板標記'
         (ROOT / href).write_text(t)
