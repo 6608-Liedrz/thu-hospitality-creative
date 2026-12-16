@@ -10,8 +10,7 @@ const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const pocketEl = q('.vw-model[data-model="pocket"]');
 const part = (el, n) => el.querySelector(`[data-part="${n}"]`);
 const POCKET = {
-  el: pocketEl, name: '三摺口袋酬勞袋', p: 1,
-  steps: [['攤平', 0], ['摺成口袋', 1 / 3], ['放入鈔票', 2 / 3], ['蓋上封面', 1], ['攤開看尺寸', 0, 'dims']],
+  el: pocketEl, name: '三摺口袋酬勞袋', p: 1, tear: 0, hang: 0, cur: 3,
   apply(p) {
     const p3r = c01(p * 3), fl = c01(p3r / .4), p3 = c01((p3r - .4) / .6), bill = c01(p * 3 - 1), p1 = c01(p * 3 - 2);
     part(pocketEl, 'flap').style.transform = `translateZ(.3mm) rotateX(${180 * fl}deg)`;
@@ -36,8 +35,7 @@ const HSKIN = {
   V0: { name: '原版黃', ground: '#FDDB5D', line: '#595757', mark: '#595757', on: '#595757' }
 };
 const HEARTM = {
-  el: heartEl, name: '心形酬勞袋', p: 1, skin: 'V4',
-  steps: [['攤平', 0], ['摺成口袋', 1 / 3], ['放入鈔票', 2 / 3], ['蓋上封面', 1], ['攤開看尺寸', 0, 'dims']],
+  el: heartEl, name: '心形酬勞袋', p: 1, tear: 0, hang: 0, cur: 3, skin: 'V4',
   apply(p) {
     const p3r = c01(p * 3), fl = c01(p3r / .4), p3 = c01((p3r - .4) / .6), bill = c01(p * 3 - 1), p1 = c01(p * 3 - 2);
     part(heartEl, 'flap').style.transform = `translateZ(.3mm) rotateX(${180 * fl}deg)`;
@@ -45,10 +43,22 @@ const HEARTM = {
     part(heartEl, 'p1').style.transform = `translateZ(1.2mm) rotateY(${-180 * (1 - p1)}deg)`;
     const b = part(heartEl, 'bills');
     b.style.transform = `translateZ(.3mm) translateY(${-90 * (1 - bill)}mm)`; b.style.opacity = c01(bill * 4);
+    // 撕下心形：先把兩層心形往左滑出口袋（a），再往前移、把背面那半張攤開成一整顆心（b）
+    const torn = this.tear > .001, a = easeIO(c01(this.tear / .45)), bb = easeIO(c01((this.tear - .45) / .55));
+    if (torn !== this._torn) { this._torn = torn; setHole(torn); }
+    HC.card.style.transform = `translate3d(${-TEAR_X * a}mm,${-4 * bb}mm,${18 * bb}mm)`;
+    HC.left.style.transform = `translateZ(-.15mm) rotateY(${180 * bb}deg)`;
+    // 掛上衣櫃桿：桿子沿 z 軸穿過心形缺口，停在缺口最高點
+    const h = easeIO(this.hang);
+    HC.rod.style.transform = `translate3d(${ROD.x}mm,${ROD.y}mm,${160 * (1 - h)}mm)`;
+    HC.rodParts.forEach(e => { e.style.opacity = c01(this.hang * 3); });
+    HC.rod.style.visibility = this.hang > .001 ? 'visible' : 'hidden';
   },
   extent(p) {
     const p3r = c01(p * 3), p3 = c01((p3r - .4) / .6), fl = c01(p3r / .4), p1 = c01(p * 3 - 2);
-    return { x0: -120 * (1 - p1), x1: 120 + 118 * (1 - p3), y0: 0, y1: 220 + 14 * (1 - fl) };
+    const a = easeIO(c01(this.tear / .45)), bb = easeIO(c01((this.tear - .45) / .55));
+    const x0 = -120 * (1 - p1), cx = -TEAR_X * a + Math.min(0, 94 * Math.cos(Math.PI * bb));
+    return { x0: this.tear > .001 ? Math.min(x0, cx - 4) : x0, x1: 120 + 118 * (1 - p3), y0: -34 * easeIO(this.hang), y1: 220 + 14 * (1 - fl) };
   },
   setSkin(k) {
     const sk = HSKIN[k]; this.skin = k;
@@ -59,9 +69,45 @@ const HEARTM = {
 };
 part(heartEl, 'p3').style.transformOrigin = '118mm 84.5mm';
 part(heartEl, 'p1').style.transformOrigin = '0mm 110mm';
+
+/* ---------- 心形齒孔：撕下的卡片、封面與背面的缺口、衣櫃桿 ---------- */
+const TEAR_X = 104;
+const HPTS = (() => { const n = (document.getElementById('h3-heart').getAttribute('d').match(/-?\d+(?:\.\d+)?/g) || []).map(Number), o = [];
+  for (let i = 0; i + 1 < n.length; i += 2) o.push([n[i], n[i + 1]]); return o; })();
+// 衣櫃桿停在缺口最高點（右半邊心形的頂端）
+const ROD = (() => { let t = [52, 23]; HPTS.forEach(([x, y]) => { if (x > 0 && y < t[1]) t = [x, y]; }); return { x: t[0], y: t[1] + 4 }; })();
+const hpath = mirror => 'M' + HPTS.map(([x, y]) => `${((mirror ? 120 - x : x) * MMPX).toFixed(1)},${(y * MMPX).toFixed(1)}`).join('L') + 'Z';
+const H_IN = hpath(false), H_MI = hpath(true), RECT = `M0,0H${(120 * MMPX).toFixed(1)}V${(220 * MMPX).toFixed(1)}H0Z`;
+// 正面那一面用心形原座標；背面那一面是鏡射（面板背面在本地座標裡左右相反）
+const faceOf = (el, side) => el.querySelector(`.face.${side}`);
+const HOLES = [['p1', 'front', H_IN], ['p1', 'back', H_MI], ['p2', 'front', H_IN], ['p2', 'back', H_MI]].map(([pt, sd, d]) => [faceOf(part(heartEl, pt), sd), d]);
+function setHole(on) {
+  HOLES.forEach(([f, d]) => { f.style.clipPath = on ? `path(evenodd,'${RECT}${d}')` : ''; });
+  HC.card.style.visibility = on ? 'visible' : 'hidden';
+}
+const HC = (() => {
+  const card = document.createElement('div'); card.className = 'piece'; card.dataset.part = 'hcard';
+  card.style.cssText = 'left:0;top:0;width:0;height:0;visibility:hidden';
+  const clone = (pt, tag) => {
+    const c = part(heartEl, pt).cloneNode(true); c.dataset.part = tag; c.style.left = '0mm'; c.style.top = '0mm';
+    c.querySelectorAll('clipPath[id]').forEach(cp => { const id = cp.id, nid = id + '-' + tag; cp.id = nid;
+      c.querySelectorAll(`[clip-path="url(#${id})"]`).forEach(g => g.setAttribute('clip-path', `url(#${nid})`)); });
+    faceOf(c, 'front').style.clipPath = `path('${H_IN}')`; faceOf(c, 'back').style.clipPath = `path('${H_MI}')`;
+    return c;
+  };
+  const right = clone('p1', 'hcard-r'), left = clone('p2', 'hcard-l');
+  right.style.transformOrigin = '0mm 110mm'; right.style.transform = 'translateZ(1.35mm)';
+  left.style.transformOrigin = '0mm 110mm';
+  card.append(left, right); heartEl.appendChild(card);
+  const rod = document.createElement('div'); rod.className = 'piece vw-rod'; rod.dataset.part = 'rod'; rod.setAttribute('aria-hidden', 'true');
+  rod.style.cssText = 'left:0;top:0;width:0;height:0;visibility:hidden';
+  rod.innerHTML = '<i class="r1"></i><i class="r2"></i><i class="cap"></i>';
+  heartEl.appendChild(rod);
+  return { card, right, left, rod, rodParts: [...rod.children] };
+})();
 const MODELS = { pocket: POCKET, heart: HEARTM };
 
-/* ---------- 尺寸標示（第 5 步）：攤平後疊一層尺寸線，單位 mm ---------- */
+/* ---------- 尺寸標示（尺寸開關）：攤平後疊一層尺寸線，單位 mm ---------- */
 function dimLayer(el, box, hs, vs, note) {
   const [x0, y0, w, h] = box, NS = 'http://www.w3.org/2000/svg';
   const g = [];
@@ -86,12 +132,12 @@ dimLayer(heartEl, [-140, -32, 410, 292],
 let dimsOn = false;
 const DIM_PAD = { x0: -26, x1: 30, y0: -42, y1: 22 };
 const extOf = p => { const e = M.extent(p); return dimsOn ? { x0: e.x0 + DIM_PAD.x0, x1: e.x1 + DIM_PAD.x1, y0: e.y0 + DIM_PAD.y0, y1: e.y1 + DIM_PAD.y1 } : e; };
-function setDims(on) { dimsOn = on; Object.values(MODELS).forEach(m => m.el.classList.toggle('show-dims', on && m === M)); extT = extOf(M.p); kick(); }
+function setDims(on) { dimsOn = on; Object.values(MODELS).forEach(m => m.el.classList.toggle('show-dims', on && m === M)); const b = q('#vw-dims'); if (b) b.setAttribute('aria-pressed', on); extT = extOf(M.p); kick(); }
 let M = POCKET;
 
 /* ---------- camera state: current (C) eases toward target (T) ---------- */
 const HOME = { yaw: -26, pitch: 14, roll: 0, zoom: 1, px: 0, py: 0 };
-const VIEWS = { front: { yaw: 0, pitch: 0, roll: 0 }, back: { yaw: 180, pitch: 0, roll: 0 }, angle: { yaw: -30, pitch: 18, roll: 0 } };
+const VIEWS = { front: { yaw: 0, pitch: 0, roll: 0 }, back: { yaw: 180, pitch: 0, roll: 0 }, angle: { yaw: -30, pitch: 18, roll: 0 }, hang: { yaw: -52, pitch: 10, roll: 0 } };
 const C = { ...HOME }, T = { ...HOME };
 let ext = M.extent(M.p), extT = { ...ext };
 let mode = 'orbit', spinning = false, inertia = null, fold = null, playing = false, raf = 0, last = 0, interacted = false;
@@ -121,8 +167,8 @@ function loop(now) {
     if (Math.abs(inertia.vy) + Math.abs(inertia.vp) < .004) inertia = null; else busy = true;
   }
   if (fold) {
-    const t = c01((now - fold.t0) / fold.dur); M.p = fold.from + (fold.to - fold.from) * easeIO(t); M.apply(M.p); extT = extOf(M.p);
-    if (t >= 1) { const done = fold.done; fold = null; done && done(); } else busy = true;
+    const t = c01((now - fold.t0) / fold.dur); M[fold.key] = fold.from + (fold.to - fold.from) * (fold.key === 'p' ? easeIO(t) : t); M.apply(M.p); extT = extOf(M.p); syncRestore();
+    if (t >= 1) { const done = fold.done; fold = null; done && done(); if (fold) busy = true; } else busy = true;
   }
   // ease current toward target (critically damped feel, no overshoot)
   const a = reduce.matches || dragging ? 1 : 1 - Math.exp(-dt / 110);
@@ -159,47 +205,79 @@ qa('[data-act]').forEach(b => b.addEventListener('click', () => { hideHint(); AC
 qa('[data-view]').forEach(b => b.addEventListener('click', () => { hideHint(); view(b.dataset.view); }));
 qa('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; qa('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
 
-/* ---------- fold steps ---------- */
-function goFold(to, done, idx) {
-  markStep(idx === undefined ? M.steps.findIndex(s => !s[2] && Math.abs(s[1] - to) < 1e-3) : idx);
-  const from = M.p; if (Math.abs(to - from) < 1e-4) { done && done(); return; }
-  const dur = reduce.matches ? 1 : 420 + 900 * Math.abs(to - from);
-  fold = { from, to, t0: performance.now(), dur, done }; kick();
+/* ---------- 使用步驟：系辦準備（1–4）→ 貴賓收到後（5–6）；尺寸是另外的開關 ---------- */
+const GROUPS = ['系辦準備', '貴賓收到後'];
+function animTo(key, to, done, ms) {
+  const from = M[key]; if (Math.abs(to - from) < 1e-4) { done && done(); return; }
+  const dur = reduce.matches ? 1 : (ms || 420 + 900 * Math.abs(to - from));
+  fold = { key, from, to, t0: performance.now(), dur, done }; kick();
 }
+// 先把衣櫃桿拿掉、心形放回去，再做下一個動作
+function restore(done) {
+  if (M.hang > 1e-3) animTo('hang', 0, () => restore(done), 700);
+  else if (M.tear > 1e-3) animTo('tear', 0, done, 1300);
+  else done && done();
+}
+const foldTo = p => done => restore(() => animTo('p', p, done));
+function tearOut(done) {
+  const go = () => animTo('tear', 1, done, 1900);
+  if (M.hang > 1e-3) animTo('hang', 0, go, 700); else if (M.p < 1 - 1e-3) animTo('p', 1, go); else go();
+}
+function hangUp(done) { tearOut(() => { view('hang'); animTo('hang', 1, done, 1200); }); }
+const PREP = [['攤平', foldTo(0)], ['摺成口袋', foldTo(1 / 3)], ['放入鈔票', foldTo(2 / 3)], ['蓋上封面', foldTo(1)]].map(([t, run]) => ({ t, g: 0, run }));
+POCKET.steps = [...PREP, { t: '打開封面', g: 1, run: foldTo(2 / 3) }];
+HEARTM.steps = [...PREP, { t: '撕下心形', g: 1, run: tearOut }, { t: '掛上衣櫃桿', g: 1, run: hangUp }];
+
 function markStep(i) {
+  M.cur = i;
   qa('.vw-step').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
-  if (i >= 0) q('#vw-now').textContent = `${M.name}｜${M.steps[i][0]}`;
+  if (i >= 0) { const st = M.steps[i]; q('#vw-now').textContent = `${M.name}｜${GROUPS[st.g]}：${st.t}`; }
 }
+function syncRestore() {
+  const b = q('#vw-restore'); if (!b) return;
+  const show = M === HEARTM && HEARTM.tear > 1e-3;
+  if (b.hidden === show) b.hidden = !show;
+}
+function runStep(i, done) { markStep(i); M.steps[i].run(done); }
 function buildSteps() {
   const box = q('#vw-steps'); box.innerHTML = '';
-  M.steps.forEach(([t, p], i) => {
-    const b = document.createElement('button'); b.className = 'vw-step'; b.innerHTML = `<b>${i + 1}</b>${t}`;
-    b.addEventListener('click', () => {
-      stopPlay(); hideHint();
-      const dims = M.steps[i][2] === 'dims';
-      setDims(dims);
-      if (dims) { stopMotion(); T.zoom = 1; T.px = 0; T.py = 0; view('front'); }
-      goFold(p, null, i);
+  GROUPS.forEach((name, g) => {
+    if (g) box.insertAdjacentHTML('beforeend', '<span class="vw-gsep" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>');
+    const grp = document.createElement('div'); grp.className = 'vw-group'; grp.setAttribute('role', 'group'); grp.setAttribute('aria-label', name);
+    grp.innerHTML = `<span class="vw-gcap">${name}</span><div class="vw-grow"></div>`;
+    const row = grp.lastChild;
+    M.steps.forEach((st, i) => {
+      if (st.g !== g) return;
+      const b = document.createElement('button'); b.className = 'vw-step'; b.innerHTML = `<b>${i + 1}</b>${st.t}`;
+      b.addEventListener('click', () => { stopPlay(); hideHint(); setDims(false); runStep(i); });
+      row.appendChild(b);
     });
-    box.appendChild(b);
+    box.appendChild(grp);
   });
-  markStep(M.steps.findIndex(s => !s[2] && Math.abs(s[1] - M.p) < 1e-3));
+  markStep(M.cur); syncRestore();
 }
-function stopPlay() { playing = false; q('#vw-play span').textContent = '播放摺疊'; q('#vw-play svg').innerHTML = '<path d="M4 2.5v11l9-5.5z"/>'; }
+q('#vw-restore').addEventListener('click', () => { stopPlay(); hideHint(); setDims(false); markStep(3); restore(); });
+q('#vw-dims').addEventListener('click', () => {
+  stopPlay(); hideHint();
+  if (dimsOn) { setDims(false); return; }
+  setDims(true); stopMotion(); T.zoom = 1; T.px = 0; T.py = 0; view('front'); markStep(0); q('#vw-now').textContent = `${M.name}｜攤開看尺寸`;
+  restore(() => animTo('p', 0));
+});
+function stopPlay() { playing = false; q('#vw-play span').textContent = '播放全程'; q('#vw-play svg').innerHTML = '<path d="M4 2.5v11l9-5.5z"/>'; }
 q('#vw-play').addEventListener('click', () => {
   hideHint();
   if (playing) { stopPlay(); fold = null; return; }
   playing = true; q('#vw-play span').textContent = '暫停'; q('#vw-play svg').innerHTML = '<path d="M4 3h3v10H4zM9 3h3v10H9z"/>';
   setDims(false);
-  const seq = M.steps.filter(st => !st[2]);
   let i = 0;
+  const pause = () => reduce.matches ? 1100 : 500;
   const next = () => {
     if (!playing) return;
-    if (i >= seq.length) { stopPlay(); return; }
-    const p = seq[i++][1];
-    goFold(p, () => setTimeout(next, reduce.matches ? 1100 : 450));
+    if (i >= M.steps.length) { stopPlay(); return; }
+    runStep(i++, () => setTimeout(next, pause()));
   };
-  if (M.p > 0) goFold(0, () => setTimeout(next, 350)); else next();
+  markStep(0);
+  restore(() => { if (M.p > 1e-3) animTo('p', 0, () => setTimeout(next, 350)); else next(); });
 });
 
 /* ---------- product switch ---------- */
@@ -238,7 +316,7 @@ function rotDelta(dx, dy) { // drag direction follows the screen, even after the
 }
 stage.addEventListener('contextmenu', e => e.preventDefault());
 stage.addEventListener('pointerdown', e => {
-  if (e.target.closest('.vw-dock')) return;
+  if (e.target.closest('.vw-dock, .vw-restore')) return;
   stage.setPointerCapture(e.pointerId); hideHint(); stopMotion();
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   dragging = true; hist = [];

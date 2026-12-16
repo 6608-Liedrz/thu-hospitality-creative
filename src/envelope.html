@@ -129,6 +129,7 @@
       <div class="vw-model is-gone" data-model="heart" hidden>{{PART:heart3-viewer.html}}</div>
     </div></div>
     <div class="vw-now" id="vw-now" aria-live="polite"></div>
+    <button class="vw-restore" id="vw-restore" hidden><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3 2.6v3h3"/></svg>放回心形</button>
     <div class="vw-hint" id="vw-hint">拖曳旋轉・雙擊放大細看・雙指或 Ctrl＋滾輪縮放</div>
     <div class="vw-dock" role="toolbar" aria-label="檢視控制">
       <div class="vw-seg" role="group" aria-label="拖曳方式">
@@ -155,10 +156,11 @@
     </div>
   </div>
   <div class="vw-foot">
-    <div class="vw-steps" id="vw-steps" role="group" aria-label="摺疊步驟"></div>
+    <div class="vw-steps" id="vw-steps" role="group" aria-label="使用步驟"></div>
     <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
       <div class="vw-skins" id="vw-skins" hidden><span>配色</span><span id="vw-skins-list" style="display:flex;gap:10px"></span><span class="vw-skinname" id="vw-skinname"></span></div>
-      <button class="vw-play" id="vw-play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg><span>播放摺疊</span></button>
+      <button class="vw-tog" id="vw-dims" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M1.5 5.5h13v5h-13z"/><path d="M4.5 5.5v2.2M7.5 5.5v3M10.5 5.5v2.2"/></svg>攤開看尺寸</button>
+      <button class="vw-play" id="vw-play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg><span>播放全程</span></button>
     </div>
   </div>
   <p class="vw-keys">鍵盤：<kbd>← →</kbd> 環繞　<kbd>↑ ↓</kbd> 前後翻　<kbd>Q</kbd><kbd>E</kbd> 逆／順時針　<kbd>+</kbd><kbd>−</kbd> 縮放　<kbd>0</kbd> 重設　<kbd>空白鍵</kbd> 自動環繞　・　Shift＋拖曳 或 右鍵拖曳可移動畫面</p>
