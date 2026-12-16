@@ -12,7 +12,7 @@
 .vw-ind{position:absolute;left:0;bottom:-1px;height:2px;width:1px;background:var(--ink);transform-origin:0 0;transition:transform .35s var(--ease-out)}
 
 .vw-stage{position:relative;height:min(76vh,720px);min-height:460px;overflow:hidden;touch-action:none;cursor:grab;outline:none;
-  background:radial-gradient(90% 80% at 50% 38%,#FBF8F1 0%,#ECE6D9 72%,#E2DACB 100%);user-select:none;-webkit-user-select:none}
+  background:var(--stage);user-select:none;-webkit-user-select:none}
 .vw-stage:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
 .vw-stage.is-drag{cursor:grabbing}.vw-stage.is-pan{cursor:move}
 .vw-scene{position:absolute;inset:0;perspective:2400px;perspective-origin:50% 45%}
@@ -105,13 +105,13 @@
 }
 .vw-btn:not([data-tip])::after{display:none}
 
-/* 世界統一：直角、黃點標示目前狀態 */
-.vw{background:var(--cream);color:var(--ink);padding:0 clamp(16px,3vw,32px) 20px}
-.vw-tab{color:#5B6473}.vw-tab[aria-selected="true"]{color:var(--ink)}
-.vw-ind{background:var(--blue);height:3px}
+/* 簡約版：黑白介面，顏色只屬於產品 */
+.vw{margin-top:40px}
+.vw-tab{color:#5C5C5C}.vw-tab[aria-selected="true"]{color:var(--ink)}
+.vw-ind{background:var(--ink);height:2px}
+.vw-stage{background:var(--stage)}
 .vw-dock,.vw-btn,.vw-seg,.vw-seg .vw-btn,.vw-step,.vw-play,.vw-now,.vw-zoomtag{border-radius:0}
 .vw-step b{border-radius:50%}
-.vw-btn[aria-pressed="true"]{background:var(--ink)}
-.vw-step[aria-pressed="true"] b{background:var(--yellow);color:var(--ink)}
-.vw-play{background:var(--blue)}.vw-play:hover{background:var(--blue-ink)}
-.vw-keys{color:var(--ink-2)}
+.vw-btn[aria-pressed="true"],.vw-step[aria-pressed="true"] b{background:var(--ink);color:#fff}
+.vw-play{background:var(--ink)}.vw-play:hover{background:#333}
+.vw-keys{color:#5C5C5C}

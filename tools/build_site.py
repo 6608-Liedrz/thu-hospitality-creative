@@ -29,8 +29,8 @@ def head(title, desc):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#0066A1">
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/thu-hospitality-logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FDDB5D">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/700.css">
 <link rel="stylesheet" href="assets/css/site.css">'''
@@ -42,8 +42,11 @@ def nav(key):
         for k, href, label in PAGES)
     return f'''<a class="skip" href="#main">跳到主要內容</a>
 <header class="site-nav"><div class="wrap">
-<a class="brand" href="index.html">東海餐旅<span>餐旅文創研究・產品發表</span></a>
-<nav aria-label="主要頁面"><ul>{items}</ul></nav>
+<a class="brand" href="index.html" aria-label="東海大學餐旅管理學系｜文化創意產業研究　回到首頁">
+<img src="assets/img/thu-hospitality-logo.svg" alt="" width="35" height="48">
+<span class="bar" aria-hidden="true"></span>
+<span class="names"><span class="dept">東海大學餐旅管理學系</span><span class="course">文化創意產業研究</span></span></a>
+<div class="right"><nav aria-label="主要頁面"><ul>{items}</ul></nav><span class="date-tag">期末發表<b>12.17</b></span></div>
 </div></header>'''
 
 

@@ -32,7 +32,7 @@ index.html  envelope.html  toothbrush.html  sachet.html   ← 由 tools/build_si
 src/                      頁面模板（要改文字請改這裡）
   partials/               共用片段：酬勞袋 3D 零件、牙刷盒與香包示意圖
 assets/
-  css/site.css            全站視覺系統
+  css/site.css            全站視覺系統（系徽黃＋系徽深灰）
   css/viewer.css          3D 產品檢視器
   js/envelope.js          酬勞袋頁：捲動摺疊、鈔票遮蔽、明細卡近照
   js/viewer.js            3D 產品檢視器（旋轉、縮放、摺疊步驟、配色切換）
