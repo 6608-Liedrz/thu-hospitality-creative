@@ -1,0 +1,68 @@
+{{HEAD:訂製配色｜東海大學餐旅管理學系 文化創意產業研究|替兩款酬勞袋換上你要的顏色：即時預覽、自動檢查印出來看不看得清楚，最後產生一張配色規格單交給系辦。}}
+</head>
+<body class="cz-page">
+{{NAV:customize}}
+{{PART:custom-v2-art.svg}}
+<main id="main">
+
+<section class="cz-head" aria-labelledby="pt"><div class="wrap">
+  <h1 id="pt">訂製配色</h1>
+  <p class="lead">每位老師都可以把酬勞袋換成自己的顏色。選好之後，把配色規格單或連結交給系辦，就能照著送印。</p>
+</div></section>
+
+<div class="wrap cz">
+  <section class="cz-stage" aria-label="預覽">
+    <div class="cz-views" role="group" aria-label="預覽角度">
+      <button type="button" data-view="a" aria-pressed="true">正面</button>
+      <button type="button" data-view="b" aria-pressed="false">打開</button>
+    </div>
+    <div class="cz-canvas" id="cz-canvas">
+      <div class="cz-art-wrap" data-for="1a">{{PART:custom-v1-front.svg}}</div>
+      <div class="cz-art-wrap" data-for="1b" hidden>{{PART:custom-v1-open.svg}}</div>
+      <div class="cz-art-wrap" data-for="2a" hidden><svg class="cz-art" viewBox="-3 -3 126 226" role="img" aria-label="心形酬勞袋正面"><clipPath id="cz-c2a"><rect x="0" y="-3" width="120.8" height="226"/></clipPath><use href="#heart-art" clip-path="url(#cz-c2a)"/></svg></div>
+      <div class="cz-art-wrap" data-for="2b" hidden><svg class="cz-art" viewBox="-123 -3 126 226" role="img" aria-label="心形酬勞袋背面"><clipPath id="cz-c2b"><rect x="-120.8" y="-3" width="120.8" height="226"/></clipPath><use href="#heart-art" clip-path="url(#cz-c2b)"/></svg></div>
+    </div>
+    <p class="note">螢幕顏色僅供參考，實際顏色以印刷廠的實紙打樣為準。</p>
+  </section>
+
+  <form class="cz-panel" id="cz-form" novalidate>
+    <noscript><p class="cz-warn">這一頁要開啟 JavaScript 才能換色。</p></noscript>
+
+    <fieldset class="cz-step">
+      <legend><span class="cz-n">1</span>選款式</legend>
+      <div class="cz-models">
+        <label><input type="radio" name="v" value="1" checked><span><b>版本一・三摺口袋</b><small>可以換外層、明細卡、底紋</small></span></label>
+        <label><input type="radio" name="v" value="2"><span><b>版本二・心形</b><small>可以換底色、線稿色</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="cz-step">
+      <legend><span class="cz-n">2</span>選顏色</legend>
+      <div id="cz-parts"></div>
+      <p class="cz-lock">系徽的黃圓與灰色筆刷是學校標誌，固定不換色。</p>
+    </fieldset>
+
+    <section class="cz-step cz-sheet" aria-labelledby="h-sheet">
+      <h2 id="h-sheet"><span class="cz-n">3</span>配色規格單</h2>
+      <div id="cz-check" class="cz-check" aria-live="polite"></div>
+      <table class="cz-table">
+        <caption class="vh">目前選的配色</caption>
+        <thead><tr><th scope="col">部位</th><th scope="col">顏色</th><th scope="col">色碼</th></tr></thead>
+        <tbody id="cz-rows"></tbody>
+      </table>
+      <p class="cz-print-note">印刷時請印刷廠依色碼對照色票轉成 CMYK，並先打樣確認。</p>
+      <div class="actions">
+        <button type="button" class="btn" id="cz-copy">複製分享連結</button>
+        <button type="button" class="btn ghost" id="cz-print">列印規格單</button>
+        <button type="button" class="btn ghost" id="cz-reset">恢復原版配色</button>
+      </div>
+      <p class="cz-status" id="cz-status" role="status"></p>
+    </section>
+  </form>
+</div>
+
+</main>
+{{FOOT}}
+<script src="assets/js/customize.js"></script>
+</body>
+</html>
