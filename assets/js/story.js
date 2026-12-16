@@ -8,7 +8,7 @@
   let current = -1;
   const setCurrent = i => {
     if (i === current) return; current = i;
-    links.forEach((a, j) => a.setAttribute('aria-current', i === j ? 'true' : 'false'));
+    links.forEach((a, j) => { a.setAttribute('aria-current', i === j ? 'true' : 'false'); a.parentElement.classList.toggle('is-past', j < i); });
     rail.className = 'rail ' + tone(chapters[i]);
   };
   const bar = document.querySelector('.progress span');
