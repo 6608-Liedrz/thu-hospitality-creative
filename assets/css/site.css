@@ -499,3 +499,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 44px; }
   .cz-dl { max-height: 175mm; }
   .cz-dl + .cz-dl { break-before: page; border: 0; padding: 0; margin: 0; }
 }
+
+/* 牙刷盒印刷位置圖 */
+.tb-spec-fig { margin: clamp(40px, 5vw, 64px) 0 0; background: #fff; padding: clamp(12px, 2.5vw, 32px); }
+.tb-spec { display: block; width: 100%; height: auto; }
