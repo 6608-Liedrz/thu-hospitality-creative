@@ -55,7 +55,7 @@ def card(chamfer=False, dot=False, pin=None):
     SL = [L + 22, L + 33]                    # two fixed slashes: 年 ／ 月 ／ 日
     s += t(L, yd, '日期', SM, 400, GREY, face=F) + ''.join(t(x, yd, '／', SM, 400, GREY, 'middle', face=F) for x in SL)
     s += hw(L + 15, yd, '115', 'middle') + hw(L + 27.5, yd, '12', 'middle') + hw(L + 38.5, yd, '17', 'middle')
-    s += t(L + 50, yd, '承辦', SM, 400, GREY, face=F) + hw(L + 59, yd, 'Amy')
+    s += t(L + 50, yd, '承辦', SM, 400, GREY, face=F) + hw(L + 59, yd, '王小美')
     y = yd + 5; s += rule(y)
     rows = [('出席費',), ('審查費',), ('評稿費',), ('稿費',), ('講座鐘點費', '24,000'), ('膳雜費',), ('交通費', '1,200'),
             ('',), ('應付合計', '25,200', None, 'sum'),

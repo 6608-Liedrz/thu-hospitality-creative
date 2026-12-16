@@ -31,7 +31,7 @@ def header():
     s += t(L, CY0 + 22.5, '日期', 3.1, 500, GREY) + ''.join(ln(a, b, CY0 + 23.1) for a, b in DSEG)
     s += ''.join(t((DSEG[i][1] + DSEG[i + 1][0]) / 2, CY0 + 22.5, '/', 3.4, 400, GREY, 'middle') for i in range(2))
     s += ''.join(hw((a + b) / 2, CY0 + 22, v, 3.8, 'middle') for (a, b), v in zip(DSEG, ['115', '12', '17']))
-    s += t(L + 46, CY0 + 22.5, '承辦', 3.1, 500, GREY) + ln(L + 54.5, R, CY0 + 23.1) + hw(L + 57, CY0 + 22, 'Amy', 3.8)
+    s += t(L + 46, CY0 + 22.5, '承辦', 3.1, 500, GREY) + ln(L + 54.5, R, CY0 + 23.1) + hw(L + 57, CY0 + 22, '王小美', 3.8)
     return s + ln(L, R, CY0 + 27.2, INK, 0.6), CY0 + 27.2
 
 # sample: a 24,000 lecture fee is above the 20,000 withholding line, so both deductions show

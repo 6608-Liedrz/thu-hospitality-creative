@@ -62,7 +62,7 @@ art_P3face = (stitch(under(Y3, 3.5, 2, 116)) + f'<rect x="{CX0}" y="{CY0}" width
     + t(L5, _ry + 9, '實發', 4.4, 700, INK, 'start') + t(L5 + 12, _ry + 9, '新臺幣', 3.6, 500, INK, 'start') + hwr(R5 - 10, _ry + 9.4, '7,200', 5.6)
     + _ln2(L5 + 25, R5 - 9, _ry + 10.5) + t(R5, _ry + 9, '元整', 3.6, 500, INK, 'end')
     + _ln2(L5, R5, _ry + 14.5, INK, 0.5)
-    + t(L5, _ry + 21, '日期', 3, 500, GREY, 'start') + hw(L5 + 9, _ry + 21.3, '115.12.17') + t(L5 + 46, _ry + 21, '承辦', 3, 500, GREY, 'start') + hw(L5 + 55, _ry + 21.3, 'Amy'))
+    + t(L5, _ry + 21, '日期', 3, 500, GREY, 'start') + hw(L5 + 9, _ry + 21.3, '115.12.17') + t(L5 + 46, _ry + 21, '承辦', 3, 500, GREY, 'start') + hw(L5 + 55, _ry + 21.3, '王小美'))
 def hw(x, y, s, size=4.2): return t(x, y, s, size, 500, '#2B4C7E', 'start', 'font-style="italic"')
 
 # ---- v39 face 5: guest-folio layout with dot leaders (no title row, no folio number, Chinese only) ----
@@ -90,7 +90,7 @@ DATE += ''.join(hw((a + b) / 2 - len(v) * 1.05, CY0 + 22, v, 3.8) for (a, b), v 
 art_P3face = (stitch(under(Y3, 3.5, 2, 116)) + f'<rect x="{CX0}" y="{CY0}" width="{CX1-CX0}" height="{CY1-CY0}" rx="3" fill="{CREAM}"/>'
     + t(L5, CY0 + 13, '致', 5, 600, INK, 'start') + _ln2(L5 + 8, R5, CY0 + 13.6) + hw(L5 + 10, CY0 + 12.4, '王大明 老師', 4.6)
     + t(L5, CY0 + 22.5, '日期', 3.1, 500, GREY, 'start') + DATE
-    + t(L5 + 46, CY0 + 22.5, '承辦', 3.1, 500, GREY, 'start') + _ln2(L5 + 54.5, R5, CY0 + 23.1) + hw(L5 + 57, CY0 + 22, 'Amy', 3.8)
+    + t(L5 + 46, CY0 + 22.5, '承辦', 3.1, 500, GREY, 'start') + _ln2(L5 + 54.5, R5, CY0 + 23.1) + hw(L5 + 57, CY0 + 22, '王小美', 3.8)
     + _ln2(L5, R5, CY0 + 27.2, INK, 0.6)
     + _rows()
     + _ln2(L5, R5, _ry + 1.2, INK, 0.4) + _ln2(L5, R5, _ry + 2.1, INK, 0.4)

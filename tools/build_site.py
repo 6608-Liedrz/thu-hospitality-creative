@@ -5,7 +5,7 @@
 
 模板語法：
     {{HEAD:頁面標題|頁面說明}}  共用 <head>
-    {{NAV:index|envelope|toothbrush|sachet}}  導覽列（標出目前頁面）
+    {{NAV:index|envelope|toothbrush|sachet|privacy}}  導覽列（標出目前頁面）
     {{FOOT}}  頁尾
     {{PART:檔名}}  直接插入 src/partials/ 裡的檔案
     {{ENV_THUMB}}  酬勞袋封面縮圖（從摺疊模型的 1 號面擷取）
@@ -19,6 +19,7 @@ REPO = 'https://github.com/6608-Liedrz/thu-hospitality-creative'
 
 PAGES = [('index', 'index.html', '首頁'), ('envelope', 'envelope.html', '酬勞袋'),
          ('toothbrush', 'toothbrush.html', '旅行牙刷盒'), ('sachet', 'sachet.html', '系香包')]
+EXTRA = [('privacy', 'privacy.html', '隱私與 Cookie')]   # 不放導覽列，只從頁尾連結
 
 
 def head(title, desc):
@@ -31,8 +32,9 @@ def head(title, desc):
 <meta name="description" content="{desc}">
 <link rel="icon" href="assets/img/thu-hospitality-logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#FDDB5D">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/700.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="assets/fonts/noto-sans-tc.css">
 <link rel="stylesheet" href="assets/css/site.css">'''
 
 
@@ -57,7 +59,7 @@ def foot():
 <p>指導老師：朱惠玲老師　設計與報告：立言</p>
 <p>本網站為課程設計提案，圖面皆為模擬示意，實際成品以打樣為準。</p>
 </div>
-<nav aria-label="頁尾連結"><a href="index.html">首頁</a><a href="envelope.html">酬勞袋</a><a href="toothbrush.html">旅行牙刷盒</a><a href="sachet.html">系香包</a><a href="{REPO}">GitHub</a></nav>
+<nav aria-label="頁尾連結"><a href="index.html">首頁</a><a href="envelope.html">酬勞袋</a><a href="toothbrush.html">旅行牙刷盒</a><a href="sachet.html">系香包</a><a href="privacy.html">隱私與 Cookie</a><a href="{REPO}">GitHub</a></nav>
 </div></footer>'''
 
 
@@ -74,7 +76,7 @@ def env_thumb():
 
 def build():
     cache = {}
-    for key, href, _ in PAGES:
+    for key, href, _ in PAGES + EXTRA:
         t = (SRC / href).read_text()
         t = re.sub(r'\{\{HEAD:(.*?)\|(.*?)\}\}', lambda m: head(m.group(1), m.group(2)), t)
         t = re.sub(r'\{\{NAV:(\w+)\}\}', lambda m: nav(m.group(1)), t)
