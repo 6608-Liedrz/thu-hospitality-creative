@@ -125,7 +125,8 @@ dims2 = (dim(-117.8, -30, 140, -30, '257.8') + dim(-117.8, -25, 0, -25, '117.8')
 legend2 = LEGEND(-117.8, 268) + (f'<path d="M-117.8,276 h8" stroke="{FOLD}" stroke-width="0.5" stroke-dasharray="1 0.6"/>' + t(-107.8, 277.1, '心形齒孔易撕線（穿過正背兩層，摺線那段不打孔）', 3, a='start'))
 v2 = (f'<svg class="cz-dl" viewBox="-132 -40 304 322" role="img" aria-label="心形酬勞袋展開刀模圖" xmlns="http://www.w3.org/2000/svg">'
       f'<defs>{HATCH("hatch-lg")}</defs><use href="#heart-art"/>{layer}{dims2}{legend2}</svg>')
-open(OUT + 'custom-print-v2.svg', 'w').write(v2)
+# 12/16 起心形改為三摺結構，custom-print-v2.svg 改由 heart3.py 產生，這裡不再覆寫
+# open(OUT + 'custom-print-v2.svg', 'w').write(v2)
 print('v2', len(v2))
 
 # ---------------- 闔起來的正面（三層疊起：P2 內頁、P3 口袋、P1 封面），viewBox 剛好 120 × 220 ----------------

@@ -1,5 +1,4 @@
 (() => {
-const HEART = window.HEART_MODEL;
 const MMPX = 3.7795;
 const root = document.getElementById('vw'), stage = document.getElementById('vw-stage'), cam = document.getElementById('vw-cam');
 const q = s => root.querySelector(s), qa = s => [...root.querySelectorAll(s)];
@@ -15,7 +14,7 @@ const POCKET = {
   steps: [['攤平', 0], ['摺成口袋', 1 / 3], ['放入鈔票', 2 / 3], ['蓋上封面', 1], ['攤開看尺寸', 0, 'dims']],
   apply(p) {
     const p3r = c01(p * 3), fl = c01(p3r / .4), p3 = c01((p3r - .4) / .6), bill = c01(p * 3 - 1), p1 = c01(p * 3 - 2);
-    part(pocketEl, 'flap').style.transform = `rotateX(${-180 * fl}deg) translateZ(.3mm)`;
+    part(pocketEl, 'flap').style.transform = `translateZ(.3mm) rotateX(${180 * fl}deg)`;
     part(pocketEl, 'p3').style.transform = `translateZ(.6mm) rotateY(${-180 * (1 - p3)}deg)`;
     part(pocketEl, 'p1').style.transform = `translateZ(1.2mm) rotateY(${180 * (1 - p1)}deg)`;
     const b = part(pocketEl, 'bills');
@@ -30,44 +29,36 @@ part(pocketEl, 'p3').style.transformOrigin = '0mm 110mm';
 part(pocketEl, 'p1').style.transformOrigin = '120mm 110mm';
 
 const heartEl = q('.vw-model[data-model="heart"]');
-function mk(cls, w, h, x, y, origin) {
-  const d = document.createElement('div'); d.className = 'piece ' + cls;
-  Object.assign(d.style, { width: w + 'mm', height: h + 'mm', left: x + 'mm', top: y + 'mm', transformOrigin: origin });
-  d.innerHTML = '<div class="face out"><div class="shade"></div></div><div class="face in"><div class="shade"></div></div>';
-  heartEl.appendChild(d); return d;
-}
-const HP = {
-  front: mk('front', 120, 220, 0, 0, '50% 50%'), back: mk('back', 117.8, 220, -117.8, 0, '100% 50%'),
-  tab: mk('tab', 20, 220, 120, 0, '0% 50%'), bot: mk('flap bot', 120, 20, 0, 220, '50% 0%'), top: mk('flap topf', 120, 20, 0, -20, '50% 100%')
+/* 心形款：和三摺口袋同一種三摺結構，但封面鉸鏈在左（心形跨在封面與背面之間的摺線上）、口袋鉸鏈在右 */
+const HSKIN = {
+  V4: { name: '款待酒紅', ground: '#7C2032', line: '#FDDB5D', mark: '#7C2032', on: '#F5F1E8' },
+  V5: { name: '墨炭灰', ground: '#444343', line: '#FDDB5D', mark: '#444343', on: '#F5F1E8' },
+  V0: { name: '原版黃', ground: '#FDDB5D', line: '#595757', mark: '#595757', on: '#595757' }
 };
-HP.top.style.clipPath = 'polygon(5.83% 0,94.75% 0,100% 100%,0 100%)';
-HP.bot.style.clipPath = 'polygon(0 0,100% 0,94.75% 100%,5.83% 100%)';
-HP.tab.querySelector('.face.out').style.backgroundImage = `url(${HEART.tab})`;
-const HSTEPS = [[0, .22], [.22, .55], [.55, .77], [.77, 1]];
 const HEARTM = {
   el: heartEl, name: '心形酬勞袋', p: 1, skin: 'V4',
-  steps: [['攤平', 0], ['黏貼條摺入', .22], ['背面翻過來', .55], ['封底', .77], ['封口', 1], ['攤開看尺寸', 0, 'dims']],
+  steps: [['攤平', 0], ['摺成口袋', 1 / 3], ['放入鈔票', 2 / 3], ['蓋上封面', 1], ['攤開看尺寸', 0, 'dims']],
   apply(p) {
-    const s = HSTEPS.map(([a, b]) => easeIO(c01((p - a) / (b - a)))), e = .35;
-    const set = (el, tf, deg) => { el.style.transform = tf; const c = Math.cos(deg * Math.PI / 180); el.querySelectorAll('.shade').forEach(x => x.style.opacity = (.28 * (1 - Math.abs(c))).toFixed(3)); };
-    set(HP.tab, `rotateY(${180 * s[0]}deg) translateZ(${e}mm)`, 180 * s[0]);
-    set(HP.back, `rotateY(${-180 * s[1]}deg) translateZ(${e * 2.2}mm)`, 180 * s[1]);
-    set(HP.bot, `rotateX(${-180 * s[2]}deg) translateZ(${e * 3.2}mm)`, 180 * s[2]);
-    set(HP.top, `rotateX(${180 * s[3]}deg) translateZ(${e * 4.2}mm)`, 180 * s[3]);
+    const p3r = c01(p * 3), fl = c01(p3r / .4), p3 = c01((p3r - .4) / .6), bill = c01(p * 3 - 1), p1 = c01(p * 3 - 2);
+    part(heartEl, 'flap').style.transform = `translateZ(.3mm) rotateX(${180 * fl}deg)`;
+    part(heartEl, 'p3').style.transform = `translateZ(.6mm) rotateY(${180 * (1 - p3)}deg)`;
+    part(heartEl, 'p1').style.transform = `translateZ(1.2mm) rotateY(${-180 * (1 - p1)}deg)`;
+    const b = part(heartEl, 'bills');
+    b.style.transform = `translateZ(.3mm) translateY(${-90 * (1 - bill)}mm)`; b.style.opacity = c01(bill * 4);
   },
   extent(p) {
-    const s = HSTEPS.map(([a, b]) => c01((p - a) / (b - a)));
-    return { x0: -117.8 * (1 - s[1]), x1: 120 + 20 * (1 - s[0]), y0: -20 * (1 - s[3]), y1: 220 + 20 * (1 - s[2]) };
+    const p3r = c01(p * 3), p3 = c01((p3r - .4) / .6), fl = c01(p3r / .4), p1 = c01(p * 3 - 2);
+    return { x0: -120 * (1 - p1), x1: 120 + 118 * (1 - p3), y0: 0, y1: 220 + 14 * (1 - fl) };
   },
   setSkin(k) {
-    const sk = HEART.skins[k]; this.skin = k;
-    HP.front.querySelector('.face.out').style.backgroundImage = `url(${sk.front})`;
-    HP.back.querySelector('.face.out').style.backgroundImage = `url(${sk.back})`;
-    Object.values(HP).forEach(d => d.querySelector('.face.out').style.backgroundColor = sk.ground);
+    const sk = HSKIN[k]; this.skin = k;
+    [['--cz-ground', sk.ground], ['--cz-line', sk.line], ['--cz-mark', sk.mark], ['--cz-on-ground', sk.on]].forEach(([n, v]) => heartEl.style.setProperty(n, v));
     qa('.vw-sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === k));
-    q('#vw-skinname').textContent = sk.name.replace('（v22）', '');
+    q('#vw-skinname').textContent = sk.name;
   }
 };
+part(heartEl, 'p3').style.transformOrigin = '118mm 84.5mm';
+part(heartEl, 'p1').style.transformOrigin = '0mm 110mm';
 const MODELS = { pocket: POCKET, heart: HEARTM };
 
 /* ---------- 尺寸標示（第 5 步）：攤平後疊一層尺寸線，單位 mm ---------- */
@@ -88,10 +79,10 @@ dimLayer(pocketEl, [-140, -32, 410, 292],
   [[-118, 238, -18, '攤平寬 356 mm'], [-118, 0, -7, '118'], [0, 120, -7, '120'], [120, 238, -7, '118']],
   [[0, 220, 247, '220'], [0, 234, 257, '含黏貼片 234']],
   '闔起 120 × 220 mm｜攤平 356 × 234 mm｜四周出血 3 mm');
-dimLayer(heartEl, [-140, -52, 312, 312],
-  [[-117.8, 140, -36, '攤平寬 257.8 mm'], [-117.8, 0, -26, '背面 117.8'], [0, 120, -26, '正面 120'], [120, 140, -26, '黏貼條 20']],
-  [[-20, 240, 156, '攤平高 260 mm'], [0, 220, -126, '220']],
-  '闔起 120 × 220 mm｜封口蓋、底蓋各 20 mm｜四周出血 3 mm');
+dimLayer(heartEl, [-140, -32, 410, 292],
+  [[-120, 238, -18, '攤平寬 358 mm'], [-120, 0, -7, '120'], [0, 120, -7, '120'], [120, 238, -7, '118']],
+  [[0, 220, 247, '220'], [0, 234, 257, '含黏貼片 234'], [51, 220, 228, '口袋 169']],
+  '闔起 120 × 220 mm｜攤平 358 × 234 mm｜四周出血 3 mm');
 let dimsOn = false;
 const DIM_PAD = { x0: -26, x1: 30, y0: -42, y1: 22 };
 const extOf = p => { const e = M.extent(p); return dimsOn ? { x0: e.x0 + DIM_PAD.x0, x1: e.x1 + DIM_PAD.x1, y0: e.y0 + DIM_PAD.y0, y1: e.y1 + DIM_PAD.y1 } : e; };
@@ -231,7 +222,7 @@ qa('.vw-tab').forEach(t => {
   t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); setModel(t.dataset.model === 'pocket' ? 'heart' : 'pocket', true); } });
 });
 const swl = q('#vw-skins-list');
-Object.entries(HEART.skins).forEach(([k, s]) => {
+Object.entries(HSKIN).forEach(([k, s]) => {
   const b = document.createElement('button'); b.className = 'vw-sw'; b.dataset.skin = k; b.style.background = s.ground;
   b.setAttribute('aria-label', s.name); b.title = s.name; b.addEventListener('click', () => HEARTM.setSkin(k)); swl.appendChild(b);
 });

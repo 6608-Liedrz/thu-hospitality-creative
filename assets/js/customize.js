@@ -16,7 +16,7 @@
     },
     2: {
       name: '版本二・心形',
-      views: [['a', '正面'], ['b', '背面']],
+      views: [['a', '正面'], ['b', '背面'], ['c', '打開']],
       parts: [
         { key: 'ground', name: '底色', hint: '信封的滿版顏色，大肚山會跟著變', custom: true, def: '7C2032',
           options: [['款待酒紅', '7C2032'], ['墨炭灰', '444343'], ['原版黃', 'FDDB5D'], ['東海藍', '0066A1'], ['相思墨綠', '345E3F'], ['夜幕藍', '1D2B4A']] },
@@ -139,6 +139,9 @@
       const g = '#' + state.ground, l = '#' + state.line;
       st.setProperty('--cz-ground', g);
       st.setProperty('--cz-line', l);
+      const onG = ratio(g, CREAM) >= 4.5 ? CREAM : (ratio(g, '#595757') >= 4.5 ? '#595757' : INK);
+      st.setProperty('--cz-on-ground', onG);
+      if (onG !== CREAM) notes.push(['info', `底色偏淺，謝詞文字自動改成深色（對比 ${fmt(ratio(g, onG))}:1）。`]);
       st.setProperty('--cz-mark', ratio(g, CREAM) >= 3 ? g : (ratio(l, CREAM) >= 3 ? l : '#595757'));
       const r = ratio(g, l);
       if (r >= 7) notes.push(['ok', `線稿對底色 ${fmt(r)}:1，0.6 mm 的細線也清楚。`]);
@@ -185,7 +188,8 @@
     const list = state.v === '1'
       ? [['外層底色', state.body], ['外層細格紋', state.tex === '0' ? null : v('--cz-grid')], ['明細卡', state.card],
          ['封面與謝詞文字', v('--cz-on-body')], ['明細卡文字', '1D2B4A'], ['實發金額', v('--cz-accent')], ['系徽黃圓、卡片圓點', 'FDDB5D'], ['系徽筆刷', '595757']]
-      : [['底色', state.ground], ['線稿與直式文字', state.line], ['「謹致」與留名線', v('--cz-mark')], ['心形', 'F5F1E8'],
+      : [['底色', state.ground], ['線稿與直式文字', state.line], ['「謹致」、留名線、實發金額', v('--cz-mark')], ['心形、明細卡', 'F5F1E8'],
+         ['謝詞文字', v('--cz-on-ground')], ['明細卡文字', '1D2B4A'],
          ['大肚山三層', `${state.ground}`, '底色的 15%、28%、44% 網'], ['系徽黃圓', 'FDDB5D'], ['系徽筆刷', '595757']];
     $('#cz-cmyk').innerHTML = list.filter(r => r[1]).map(([name, h, note]) => {
       const [k, src] = cmyk(h);
@@ -198,7 +202,8 @@
   function showView() {
     const m = MODELS[state.v];
     document.querySelectorAll('.cz-views button').forEach((b, i) => {
-      b.textContent = m.views[i][1];
+      b.hidden = !m.views[i];
+      if (m.views[i]) b.textContent = m.views[i][1];
       b.setAttribute('aria-pressed', String(b.dataset.view === view));
     });
     document.querySelectorAll('.cz-art-wrap').forEach(w => { w.hidden = w.dataset.for !== state.v + view; });
