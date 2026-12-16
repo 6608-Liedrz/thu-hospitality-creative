@@ -4,8 +4,8 @@
 上蓋（倒過來就是 180 ml 漱口杯）、下層收納（內部約 190 × 51 × 38 mm）、可拆杯底。
 外尺寸是由內部尺寸推估的（寬 60、厚 46、高 215、上蓋 90 mm），請用實物量測後更新 W/D/H/CAP。
 
-印刷原則：品牌小到要拿近才看到；只用一次顏色（接縫那一道系徽黃）；資訊全部放到底部；
-打開上蓋才看到一句話。杯子內側與上蓋開口 15 mm 內不印（當杯子時嘴唇會碰到）。
+外觀（12/16 使用者定案）：不印任何顏色，只在下層正面距底 18 mm 雷射雕刻一行 THU HOSPITALITY，
+字型與網站統一（思源黑體）。PP 回收標示用模具成型，不另外印。
 
 輸出：src/partials/toothbrush-hero.svg、src/partials/toothbrush-print.svg
 """
@@ -23,6 +23,11 @@ def logo_at(cx, cy, w):                  # 系徽原始 viewBox 0 -19.5 100 139
 def t(x, y, s, size, col=INK, w=400, a='middle', ls=0, extra=''):
     return (f'<text x="{x:.2f}" y="{y:.2f}" font-family="{FONT}" font-size="{size}" font-weight="{w}" fill="{col}" '
             f'text-anchor="{a}" letter-spacing="{ls}" {extra}>{s}</text>')
+
+def engraved(cx, y, size):
+    """雷射雕刻：白色 PP 上的淺灰刻痕，下緣一道細亮邊表現微凹。"""
+    return (t(cx, y + .12, 'THU HOSPITALITY', size, '#FFFFFF', 400, ls=round(size * .42, 2))
+            + t(cx, y, 'THU HOSPITALITY', size, '#A9A6A0', 400, ls=round(size * .42, 2)))
 
 def grads(p):
     return (f'<linearGradient id="{p}-body" x1="0" x2="1"><stop offset="0" stop-color="#E4E2DD"/><stop offset=".28" stop-color="#F7F6F3"/>'
@@ -42,16 +47,14 @@ def capsule(x, y, p, closed=True, show_text=True):
         # 內環（上蓋套住的部分），比外殼窄 2.5 mm
         g += (f'<path d="M{x + 2.5},{y + CAP - 4} V{y + CAP - 16} Q{x + 2.5},{y + CAP - 18} {x + 4.5},{y + CAP - 18} H{x + W - 4.5} '
               f'Q{x + W - 2.5},{y + CAP - 18} {x + W - 2.5},{y + CAP - 16} V{y + CAP - 4} Z" fill="url(#{p}-in)" stroke="{LINE}" stroke-width=".35"/>')
-        g += t(x + W / 2, y + CAP - 9.4, '款待，帶得走', 3.2, '#8F8D89', 400, ls=.6)
     # 接縫一道黃：印在下層外殼最上緣，闔上時從上蓋下緣露出約 1.2 mm
-    g += f'<rect x="{x}" y="{y + CAP - 3}" width="{W}" height="1.8" fill="{YEL}"/>'
     if closed:
         r = 24
         g += (f'<path d="M{x - .5},{y + CAP - 2.8} V{y + r} Q{x - .5},{y} {x + r},{y} H{x + W - r} Q{x + W + .5},{y} {x + W + .5},{y + r} V{y + CAP - 3.2} Z" '
               f'fill="url(#{p}-body)" stroke="{LINE}" stroke-width=".35"/>')
         g += f'<path d="M{x - .2},{y + CAP - 3.4} H{x + W + .2}" stroke="#C9C6BF" stroke-width=".4"/>'
     if show_text:
-        g += t(x + W / 2, y + H - 18, 'THU HOSPITALITY', 2.2, K50, 400, ls=.9)
+        g += engraved(x + W / 2, y + H - 18, 2.2)
     return g
 
 def cup(x, y, p):
@@ -73,7 +76,7 @@ def brush_paste(x, y):
 # ---------------- 主視覺：闔起、打開、當杯子 ----------------
 p = 'tbh'
 hero = (f'<svg viewBox="0 0 252 236" role="img" aria-labelledby="tb-t" xmlns="http://www.w3.org/2000/svg">'
-        f'<title id="tb-t">旅行牙刷盒：霧面白膠囊，接縫一道系徽黃。左起：闔起來、打開後露出內環上的「款待，帶得走」、上蓋倒過來當 180 ml 漱口杯</title>'
+        f'<title id="tb-t">旅行牙刷盒：霧面白膠囊，只在底部雷射雕刻一行 THU HOSPITALITY。左起：闔起來、打開上蓋、上蓋倒過來當 180 ml 漱口杯</title>'
         f'<defs>{grads(p)}</defs>'
         + capsule(12, 10, p)
         + brush_paste(96, 10 + CAP - 18 - 80) + capsule(96, 10, p, closed=False)
@@ -96,28 +99,18 @@ def callout(n, x, y, tx, ty, label):
 ox, oy = 30, 22
 spec = capsule(ox, oy, q)
 spec += dimv(ox - 9, oy, oy + H, f'{H}（推估）') + dimh(ox, ox + W, oy - 6, f'{W}（推估）') + dimv(ox + W + 6, oy, oy + CAP - 3, f'上蓋 {CAP}')
-spec += callout('1', ox + W, oy + CAP - 2, ox + W + 22, oy + CAP + 12, '接縫黃線')
-spec += callout('2', ox + W / 2 + 12, oy + H - 18.8, ox + W + 22, oy + H - 22, '品牌字')
-ox2 = 150
-spec += capsule(ox2, oy, q, closed=False, show_text=False)
-spec += callout('3', ox2 + W / 2 + 12, oy + CAP - 10.5, ox2 + W + 14, oy + CAP + 8, '打開才看到的一句話')
-# 頂視（上蓋頂面）與底視（杯底內側）
-tx, ty = 262, 50
-spec += (f'<ellipse cx="{tx}" cy="{ty}" rx="{W / 2}" ry="{D / 2}" fill="url(#{q}-body)" stroke="{LINE}" stroke-width=".35"/>'
-         + logo_at(tx, ty, 8) + t(tx, ty + D / 2 + 8, '頂視：上蓋頂面', 3.4, '#333', 700)
-         + callout('4', tx + 4, ty - 2, tx + 18, ty - 30, '系徽 8 mm'))
-bx, by = 262, 160
-spec += (f'<ellipse cx="{bx}" cy="{by}" rx="{W / 2}" ry="{D / 2}" fill="url(#{q}-body)" stroke="{LINE}" stroke-width=".35"/>'
-         + t(bx, by - 8, '東海大學餐旅管理學系', 2, K50) + t(bx, by - 4.6, 'THU HOSPITALITY', 1.8, K50, ls=.5)
-         + t(bx, by + 1.2, '上蓋可當 180 ml 漱口杯・杯底可拆洗', 1.8, K50)
-         + f'<g transform="translate({bx - 4},{by + 5})"><path d="M4,0 L8,6.6 H0 Z" fill="none" stroke="{K50}" stroke-width=".35"/></g>'
-         + t(bx, by + 10.4, '5', 1.8, K50, 700) + t(bx, by + 15, 'PP', 1.8, K50)
-         + t(bx, by + D / 2 + 8, '底視：杯底外側', 3.4, '#333', 700)
-         + callout('5', bx + 14, by + 1, bx + 20, by - 34, '產品資訊'))
-spec += t(ox + W / 2, oy + H + 12, '正面（闔起）', 3.4, '#333', 700) + t(ox2 + W / 2, oy + H + 12, '下層（上蓋拿掉）', 3.4, '#333', 700)
-# 不印區
-spec += (f'<rect x="{ox2 + 74}" y="{oy + 2}" width="0" height="0"/>')
-printsvg = (f'<svg class="tb-spec" viewBox="0 0 312 256" role="img" aria-label="旅行牙刷盒印刷位置圖：正面、打開、頂視、底視與尺寸" xmlns="http://www.w3.org/2000/svg">'
+spec += dimv(ox + W + 6, oy + H - 18, oy + H, '18')
+spec += t(ox + W / 2, oy + H + 12, '正面（闔起）', 3.4, '#333', 700)
+# 局部放大 4 倍：雕刻字
+zx, zy = 150, 150
+spec += (f'<rect x="{zx}" y="{zy - 26}" width="150" height="44" rx="3" fill="url(#{q}-body)" stroke="{LINE}" stroke-width=".35"/>'
+         + engraved(zx + 75, zy + 2, 8.8)
+         + f'<path d="M{zx + 10},{zy + 10} H{zx + 140}" stroke="#333" stroke-width=".25"/>'
+         + t(zx + 75, zy + 15.5, '字高 2.2 mm・字距 0.42 em・思源黑體 Regular（全站同一字型）', 3, '#333')
+         + t(zx, zy - 31, '局部放大 4 倍：底部的雷射雕刻', 3.4, '#333', 700, 'start')
+         + f'<path d="M{ox + W / 2 + 18},{oy + H - 19} L{zx},{zy - 4}" stroke="#0068B7" stroke-width=".3" stroke-dasharray="1.5 1"/>'
+         + f'<circle cx="{ox + W / 2 + 18}" cy="{oy + H - 19}" r="1" fill="#0068B7"/>')
+printsvg = (f'<svg class="tb-spec" viewBox="0 0 312 256" role="img" aria-label="旅行牙刷盒外觀：正面與底部雷射雕刻的局部放大" xmlns="http://www.w3.org/2000/svg">'
             f'<defs>{grads(q)}</defs><rect width="312" height="256" fill="#fff"/>{spec}</svg>')
 open(OUT + 'toothbrush-print.svg', 'w').write(printsvg)
 print('ok')
