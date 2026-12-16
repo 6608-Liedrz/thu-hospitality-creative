@@ -456,9 +456,44 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 44px; }
 }
 @media print {
   .cz-page .site-nav, .cz-page .site-foot, .cz-head .lead, .cz-views, .cz-step:not(.cz-sheet), .cz-sheet .actions, .cz-status, .skip { display: none !important; }
-  .cz { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cz { grid-template-columns: 1fr 1fr; gap: 24px; padding-bottom: 0; }
   .cz-stage { position: static; }
-  .cz-canvas { height: 150mm; background: none; }
+  .cz-canvas { background: none; }
   .cz-art { filter: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* 送印規格 */
+.cz-spec { background: var(--stage); padding-block: clamp(64px, 8vw, 112px); }
+.cz-spec h2 { display: flex; align-items: center; gap: 12px; font-size: clamp(24px, 2.6vw, 34px); }
+.cz-spec .lead { margin-bottom: 36px; }
+.cz-spec-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+.cz-spec-list { margin: 0; }
+.cz-spec-list[hidden], .cz-dl-fig[hidden] { display: none; }
+.cz-spec-colors h3 { font-size: 18px; margin-bottom: 10px; }
+.cz-spec-colors .cz-table td small { display: block; color: var(--ink-2); font-size: 13px; }
+.cz-print-head { display: none; }
+.cz-dl-fig { margin: clamp(40px, 5vw, 64px) 0 0; background: #fff; padding: clamp(16px, 3vw, 36px); }
+.cz-dl { display: block; width: 100%; height: auto; }
+.cz-dl + .cz-dl { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 28px; }
+@media (max-width: 960px) { .cz-spec-grid { grid-template-columns: 1fr; } }
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  .cz-head { display: none; }
+  .cz-print-head { display: flex; justify-content: space-between; gap: 6mm; font-size: 9pt; border-bottom: 1.5pt solid #333; padding: 0 0 2mm; margin-bottom: 4mm; }
+  .cz-print-head span { color: #555; text-align: right; word-break: break-all; }
+  .cz-canvas { height: 135mm !important; padding: 0; }
+  .cz-step > legend, .cz-step > h2 { font-size: 13pt; margin-bottom: 3mm; }
+  .cz-note { font-size: 9pt; padding: 1.5mm 3mm; }
+  .cz-table { font-size: 9pt; }
+  .cz-table th, .cz-table td { padding: 1.6mm 2mm 1.6mm 0; }
+  .cz-spec-colors .cz-table td small { font-size: 7.5pt; }
+  .cz-print-note { font-size: 8pt; margin-top: 2mm; }
+  .cz-spec { background: none; padding: 0; break-before: page; }
+  .cz-spec .lead { display: none; }
+  .cz-spec-grid { grid-template-columns: 1.2fr 1fr; gap: 8mm; font-size: 9pt; }
+  .cz-spec .specs dt, .cz-spec .specs dd { padding: 1.4mm 0; line-height: 1.5; }
+  .cz-dl-fig { break-before: page; padding: 0; margin: 0; }
+  .cz-dl { max-height: 175mm; }
+  .cz-dl + .cz-dl { break-before: page; border: 0; padding: 0; margin: 0; }
 }

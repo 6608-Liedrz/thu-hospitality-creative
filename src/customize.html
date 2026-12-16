@@ -10,6 +10,7 @@
   <p class="lead">每位老師都可以把酬勞袋換成自己的顏色。選好之後，把配色規格單或連結交給系辦，就能照著送印。</p>
 </div></section>
 
+<div class="wrap cz-print-head" aria-hidden="true"><b>東海大學餐旅管理學系　酬勞袋配色規格單</b><span id="cz-print-meta"></span></div>
 <div class="wrap cz">
   <section class="cz-stage" aria-label="預覽">
     <div class="cz-views" role="group" aria-label="預覽角度">
@@ -47,10 +48,10 @@
       <div id="cz-check" class="cz-check" aria-live="polite"></div>
       <table class="cz-table">
         <caption class="vh">目前選的配色</caption>
-        <thead><tr><th scope="col">部位</th><th scope="col">顏色</th><th scope="col">色碼</th></tr></thead>
+        <thead><tr><th scope="col">部位</th><th scope="col">顏色</th><th scope="col">色碼／CMYK</th></tr></thead>
         <tbody id="cz-rows"></tbody>
       </table>
-      <p class="cz-print-note">印刷時請印刷廠依色碼對照色票轉成 CMYK，並先打樣確認。</p>
+      <p class="cz-print-note">完整的印刷色、尺寸與展開刀模圖在下方「送印規格」。</p>
       <div class="actions">
         <button type="button" class="btn" id="cz-copy">複製分享連結</button>
         <button type="button" class="btn ghost" id="cz-print">列印規格單</button>
@@ -61,8 +62,58 @@
   </form>
 </div>
 
+<section class="cz-spec" id="cz-spec" aria-labelledby="h-spec"><div class="wrap">
+  <h2 id="h-spec"><span class="cz-n">4</span>送印規格</h2>
+  <p class="lead">給系辦交給印刷廠的資料：尺寸、出血、加工，以及套上目前配色的展開刀模圖。</p>
+  <div class="cz-spec-grid">
+    <dl class="specs cz-spec-list" data-for="1">
+      <dt>款式</dt><dd>三摺口袋酬勞袋：一張紙、三頁、雙面印刷</dd>
+      <dt>成品尺寸</dt><dd>闔起 120 × 220 mm</dd>
+      <dt>展開尺寸</dt><dd>356 × 234 mm（含底部黏貼片 14 mm）；含出血 362 × 240 mm</dd>
+      <dt>出血與安全距離</dt><dd>四周出血 3 mm；重要文字距裁切線至少 5 mm、距摺線至少 3 mm</dd>
+      <dt>印刷</dt><dd>雙面四色。A 面印面 1、3、5；B 面印面 2、4。面 6 與黏貼片不印墨</dd>
+      <dt>加工</dt><dd>軋型（刀模）、壓線 3 道。由印刷廠把 P3 摺入，以黏貼片上膠成口袋；系辦只需放鈔票、蓋上封面</dd>
+      <dt>紙張</dt><dd>米色或白色紙二選一（待定），磅數請印刷廠建議。深色滿版跨過摺線，需先壓線，打樣時檢查摺線有沒有爆色</dd>
+      <dt>拼版</dt><dd>33 × 48 cm 數位印刷紙可排 1 個</dd>
+      <dt>數量與印法</dt><dd>約 300 份以下用數位印刷；300–500 份以上用平版印刷較划算</dd>
+      <dt>打樣確認</dt><dd>摺好後鈔票不外露、明細卡位置、顏色與摺線爆色</dd>
+    </dl>
+    <dl class="specs cz-spec-list" data-for="2" hidden>
+      <dt>款式</dt><dd>心形酬勞袋：中式 12K 側糊信封，單面印刷</dd>
+      <dt>成品尺寸</dt><dd>闔起 120 × 220 mm</dd>
+      <dt>展開尺寸</dt><dd>257.8 × 260 mm（正面 120、背面 117.8、黏貼條 20；封口蓋與底蓋各 20）；含出血 263.8 × 266 mm</dd>
+      <dt>出血與安全距離</dt><dd>四周出血 3 mm；重要文字距裁切線至少 5 mm、距摺線至少 3 mm</dd>
+      <dt>印刷</dt><dd>外側單面四色；黏貼條與底蓋上膠區不印墨</dd>
+      <dt>加工</dt><dd>軋型、壓線、側糊。心形一圈打齒孔易撕線，穿過正背兩層、摺線那段不打孔；切與留的比例請印刷廠依紙張建議（例如切 2 mm、留 1 mm）</dd>
+      <dt>紙張</dt><dd>白色道林紙，磅數請印刷廠建議，兼顧齒孔好撕與信封挺度</dd>
+      <dt>拼版</dt><dd>33 × 48 cm 數位印刷紙可排 1 個</dd>
+      <dt>數量與印法</dt><dd>約 300 份以下用數位印刷；300–500 份以上用平版印刷較划算</dd>
+      <dt>打樣確認</dt><dd>系徽黃與 CIS 一致、齒孔好撕但遞送時不會自己裂開、黏合牢固、深色滿版跨摺線不爆色</dd>
+    </dl>
+    <div class="cz-spec-colors">
+      <h3>印刷色</h3>
+      <table class="cz-table">
+        <caption class="vh">印刷色與 CMYK</caption>
+        <thead><tr><th scope="col">部位</th><th scope="col">CMYK</th><th scope="col">依據</th></tr></thead>
+        <tbody id="cz-cmyk"></tbody>
+      </table>
+      <p class="cz-print-note">「依 FOGRA39 換算」是由螢幕色換算的參考值。正式印刷請印刷廠對照實體色票，並先打樣確認。</p>
+      <p class="cz-print-note">交印時請附向量完稿檔：刀模線放在獨立圖層，文字轉外框，系徽使用原始向量檔。</p>
+    </div>
+  </div>
+  <figure class="cz-dl-fig" data-for="1">
+    {{PART:custom-print-v1.svg}}
+    <figcaption>上：A 面（外側）。下：B 面（內側），是 A 面左右翻過來看。圖面縮小，尺寸以標註為準（mm）。</figcaption>
+  </figure>
+  <figure class="cz-dl-fig" data-for="2" hidden>
+    {{PART:custom-print-v2.svg}}
+    <figcaption>外側展開圖。圖面縮小，尺寸以標註為準（mm）。</figcaption>
+  </figure>
+</div></section>
+
 </main>
 {{FOOT}}
+<script src="assets/js/cmyk-lut.js"></script>
 <script src="assets/js/customize.js"></script>
 </body>
 </html>

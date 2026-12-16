@@ -115,3 +115,10 @@
 .vw-btn[aria-pressed="true"],.vw-step[aria-pressed="true"] b{background:var(--ink);color:#fff}
 .vw-play{background:var(--ink)}.vw-play:hover{background:#333}
 .vw-keys{color:#5C5C5C}
+/* 第 5 步：攤開看尺寸 */
+.vw-dims{position:absolute;max-width:none;overflow:visible;pointer-events:none;opacity:0;transform:translateZ(4mm);transition:opacity .3s var(--ease-out)}
+.vw-model.show-dims .vw-dims{opacity:1}
+.vw-dims path{stroke:#1D2B4A;stroke-width:.45;fill:none}
+.vw-dims text{font-family:inherit;font-size:6.4px;font-weight:700;fill:#1D2B4A;text-anchor:middle;paint-order:stroke;stroke:#F4F3F0;stroke-width:1.6px;stroke-linejoin:round}
+.vw-dims text.note{font-size:5.8px;font-weight:400}
+@media (prefers-reduced-motion:reduce){.vw-dims{transition:none}}

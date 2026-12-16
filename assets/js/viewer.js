@@ -12,7 +12,7 @@ const pocketEl = q('.vw-model[data-model="pocket"]');
 const part = (el, n) => el.querySelector(`[data-part="${n}"]`);
 const POCKET = {
   el: pocketEl, name: '三摺口袋酬勞袋', p: 1,
-  steps: [['攤平', 0], ['摺成口袋', 1 / 3], ['放入鈔票', 2 / 3], ['蓋上封面', 1]],
+  steps: [['攤平', 0], ['摺成口袋', 1 / 3], ['放入鈔票', 2 / 3], ['蓋上封面', 1], ['攤開看尺寸', 0, 'dims']],
   apply(p) {
     const p3r = c01(p * 3), fl = c01(p3r / .4), p3 = c01((p3r - .4) / .6), bill = c01(p * 3 - 1), p1 = c01(p * 3 - 2);
     part(pocketEl, 'flap').style.transform = `rotateX(${-180 * fl}deg) translateZ(.3mm)`;
@@ -46,7 +46,7 @@ HP.tab.querySelector('.face.out').style.backgroundImage = `url(${HEART.tab})`;
 const HSTEPS = [[0, .22], [.22, .55], [.55, .77], [.77, 1]];
 const HEARTM = {
   el: heartEl, name: '心形酬勞袋', p: 1, skin: 'V4',
-  steps: [['攤平', 0], ['黏貼條摺入', .22], ['背面翻過來', .55], ['封底', .77], ['封口', 1]],
+  steps: [['攤平', 0], ['黏貼條摺入', .22], ['背面翻過來', .55], ['封底', .77], ['封口', 1], ['攤開看尺寸', 0, 'dims']],
   apply(p) {
     const s = HSTEPS.map(([a, b]) => easeIO(c01((p - a) / (b - a)))), e = .35;
     const set = (el, tf, deg) => { el.style.transform = tf; const c = Math.cos(deg * Math.PI / 180); el.querySelectorAll('.shade').forEach(x => x.style.opacity = (.28 * (1 - Math.abs(c))).toFixed(3)); };
@@ -69,13 +69,40 @@ const HEARTM = {
   }
 };
 const MODELS = { pocket: POCKET, heart: HEARTM };
+
+/* ---------- 尺寸標示（第 5 步）：攤平後疊一層尺寸線，單位 mm ---------- */
+function dimLayer(el, box, hs, vs, note) {
+  const [x0, y0, w, h] = box, NS = 'http://www.w3.org/2000/svg';
+  const g = [];
+  const line = (a, b, c, d) => g.push(`<path d="M${a},${b} L${c},${d}"/>`);
+  hs.forEach(([a, b, y, label]) => { line(a, y, b, y); line(a, y - 2, a, y + 2); line(b, y - 2, b, y + 2); g.push(`<text x="${(a + b) / 2}" y="${y - 2.2}">${label}</text>`); });
+  vs.forEach(([a, b, x, label]) => { line(x, a, x, b); line(x - 2, a, x + 2, a); line(x - 2, b, x + 2, b); g.push(`<text x="${x + 2.6}" y="${(a + b) / 2}" transform="rotate(90 ${x + 2.6} ${(a + b) / 2})">${label}</text>`); });
+  g.push(`<text class="note" x="${x0 + w / 2}" y="${y0 + h - 4}">${note}</text>`);
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'vw-dims'); svg.setAttribute('viewBox', box.join(' ')); svg.setAttribute('aria-hidden', 'true');
+  Object.assign(svg.style, { left: x0 + 'mm', top: y0 + 'mm', width: w + 'mm', height: h + 'mm' });
+  svg.innerHTML = g.join('');
+  el.appendChild(svg);
+}
+dimLayer(pocketEl, [-140, -32, 410, 292],
+  [[-118, 238, -18, '攤平寬 356 mm'], [-118, 0, -7, '118'], [0, 120, -7, '120'], [120, 238, -7, '118']],
+  [[0, 220, 247, '220'], [0, 234, 257, '含黏貼片 234']],
+  '闔起 120 × 220 mm｜攤平 356 × 234 mm｜四周出血 3 mm');
+dimLayer(heartEl, [-140, -52, 312, 312],
+  [[-117.8, 140, -36, '攤平寬 257.8 mm'], [-117.8, 0, -26, '背面 117.8'], [0, 120, -26, '正面 120'], [120, 140, -26, '黏貼條 20']],
+  [[-20, 240, 156, '攤平高 260 mm'], [0, 220, -126, '220']],
+  '闔起 120 × 220 mm｜封口蓋、底蓋各 20 mm｜四周出血 3 mm');
+let dimsOn = false;
+const DIM_PAD = { x0: -26, x1: 30, y0: -42, y1: 22 };
+const extOf = p => { const e = M.extent(p); return dimsOn ? { x0: e.x0 + DIM_PAD.x0, x1: e.x1 + DIM_PAD.x1, y0: e.y0 + DIM_PAD.y0, y1: e.y1 + DIM_PAD.y1 } : e; };
+function setDims(on) { dimsOn = on; Object.values(MODELS).forEach(m => m.el.classList.toggle('show-dims', on && m === M)); extT = extOf(M.p); kick(); }
 let M = POCKET;
 
 /* ---------- camera state: current (C) eases toward target (T) ---------- */
 const HOME = { yaw: -26, pitch: 14, roll: 0, zoom: 1, px: 0, py: 0 };
 const VIEWS = { front: { yaw: 0, pitch: 0, roll: 0 }, back: { yaw: 180, pitch: 0, roll: 0 }, angle: { yaw: -30, pitch: 18, roll: 0 } };
 const C = { ...HOME }, T = { ...HOME };
-let ext = M.extent(M.p), extT = ext;
+let ext = M.extent(M.p), extT = { ...ext };
 let mode = 'orbit', spinning = false, inertia = null, fold = null, playing = false, raf = 0, last = 0, interacted = false;
 
 const wrapTo = (cur, target) => cur + ((((target - cur) % 360) + 540) % 360 - 180);
@@ -103,7 +130,7 @@ function loop(now) {
     if (Math.abs(inertia.vy) + Math.abs(inertia.vp) < .004) inertia = null; else busy = true;
   }
   if (fold) {
-    const t = c01((now - fold.t0) / fold.dur); M.p = fold.from + (fold.to - fold.from) * easeIO(t); M.apply(M.p); extT = M.extent(M.p);
+    const t = c01((now - fold.t0) / fold.dur); M.p = fold.from + (fold.to - fold.from) * easeIO(t); M.apply(M.p); extT = extOf(M.p);
     if (t >= 1) { const done = fold.done; fold = null; done && done(); } else busy = true;
   }
   // ease current toward target (critically damped feel, no overshoot)
@@ -142,13 +169,13 @@ qa('[data-view]').forEach(b => b.addEventListener('click', () => { hideHint(); v
 qa('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; qa('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
 
 /* ---------- fold steps ---------- */
-function goFold(to, done) {
+function goFold(to, done, idx) {
+  markStep(idx === undefined ? M.steps.findIndex(s => !s[2] && Math.abs(s[1] - to) < 1e-3) : idx);
   const from = M.p; if (Math.abs(to - from) < 1e-4) { done && done(); return; }
   const dur = reduce.matches ? 1 : 420 + 900 * Math.abs(to - from);
-  fold = { from, to, t0: performance.now(), dur, done }; kick(); markStep(to);
+  fold = { from, to, t0: performance.now(), dur, done }; kick();
 }
-function markStep(p) {
-  const i = M.steps.findIndex(s => Math.abs(s[1] - p) < 1e-3);
+function markStep(i) {
   qa('.vw-step').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
   if (i >= 0) q('#vw-now').textContent = `${M.name}｜${M.steps[i][0]}`;
 }
@@ -156,20 +183,29 @@ function buildSteps() {
   const box = q('#vw-steps'); box.innerHTML = '';
   M.steps.forEach(([t, p], i) => {
     const b = document.createElement('button'); b.className = 'vw-step'; b.innerHTML = `<b>${i + 1}</b>${t}`;
-    b.addEventListener('click', () => { stopPlay(); hideHint(); goFold(p); }); box.appendChild(b);
+    b.addEventListener('click', () => {
+      stopPlay(); hideHint();
+      const dims = M.steps[i][2] === 'dims';
+      setDims(dims);
+      if (dims) { stopMotion(); T.zoom = 1; T.px = 0; T.py = 0; view('front'); }
+      goFold(p, null, i);
+    });
+    box.appendChild(b);
   });
-  markStep(M.p);
+  markStep(M.steps.findIndex(s => !s[2] && Math.abs(s[1] - M.p) < 1e-3));
 }
 function stopPlay() { playing = false; q('#vw-play span').textContent = '播放摺疊'; q('#vw-play svg').innerHTML = '<path d="M4 2.5v11l9-5.5z"/>'; }
 q('#vw-play').addEventListener('click', () => {
   hideHint();
   if (playing) { stopPlay(); fold = null; return; }
   playing = true; q('#vw-play span').textContent = '暫停'; q('#vw-play svg').innerHTML = '<path d="M4 3h3v10H4zM9 3h3v10H9z"/>';
+  setDims(false);
+  const seq = M.steps.filter(st => !st[2]);
   let i = 0;
   const next = () => {
     if (!playing) return;
-    if (i >= M.steps.length) { stopPlay(); return; }
-    const p = M.steps[i++][1];
+    if (i >= seq.length) { stopPlay(); return; }
+    const p = seq[i++][1];
     goFold(p, () => setTimeout(next, reduce.matches ? 1100 : 450));
   };
   if (M.p > 0) goFold(0, () => setTimeout(next, 350)); else next();
@@ -181,7 +217,7 @@ function setModel(key, focusTab) {
   const old = M; M = MODELS[key];
   old.el.hidden = true; setTimeout(() => { if (old !== M) old.el.classList.add('is-gone'); }, reduce.matches ? 0 : 330);
   M.el.classList.remove('is-gone'); requestAnimationFrame(() => { M.el.hidden = false; });
-  M.apply(M.p); extT = M.extent(M.p);
+  M.apply(M.p); setDims(false); extT = extOf(M.p);
   qa('.vw-tab').forEach(t => { const on = t.dataset.model === key; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focusTab) t.focus(); });
   q('#vw-skins').hidden = key !== 'heart';
   moveInd(); buildSteps(); kick();
