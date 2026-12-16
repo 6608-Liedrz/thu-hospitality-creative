@@ -1,0 +1,90 @@
+"""組裝網站：把 src/ 的頁面模板與 src/partials/ 的共用片段合併，輸出到專案根目錄。
+
+用法：
+    python3 tools/build_site.py
+
+模板語法：
+    {{HEAD:頁面標題|頁面說明}}  共用 <head>
+    {{NAV:index|envelope|toothbrush|sachet}}  導覽列（標出目前頁面）
+    {{FOOT}}  頁尾
+    {{PART:檔名}}  直接插入 src/partials/ 裡的檔案
+    {{ENV_THUMB}}  酬勞袋封面縮圖（從摺疊模型的 1 號面擷取）
+"""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC, PARTS = ROOT / 'src', ROOT / 'src' / 'partials'
+REPO = 'https://github.com/6608-Liedrz/thu-hospitality-creative'
+
+PAGES = [('index', 'index.html', '首頁'), ('envelope', 'envelope.html', '酬勞袋'),
+         ('toothbrush', 'toothbrush.html', '旅行牙刷盒'), ('sachet', 'sachet.html', '系香包')]
+
+
+def head(title, desc):
+    return f'''<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="theme-color" content="#0066A1">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/700.css">
+<link rel="stylesheet" href="assets/css/site.css">'''
+
+
+def nav(key):
+    items = ''.join(
+        f'<li><a href="{href}"{" aria-current=\"page\"" if k == key else ""}>{label}</a></li>'
+        for k, href, label in PAGES)
+    return f'''<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-nav"><div class="wrap">
+<a class="brand" href="index.html">東海餐旅<span>餐旅文創研究・產品發表</span></a>
+<nav aria-label="主要頁面"><ul>{items}</ul></nav>
+</div></header>'''
+
+
+def foot():
+    return f'''<footer class="site-foot"><div class="wrap">
+<div>
+<p><strong>東海大學餐旅管理學系・餐旅文創研究</strong>　期末產品發表　2026.12.17</p>
+<p>指導老師：朱惠玲老師　設計與報告：立言</p>
+<p>本網站為課程設計提案，圖面皆為模擬示意，實際成品以打樣為準。</p>
+</div>
+<nav aria-label="頁尾連結"><a href="index.html">首頁</a><a href="envelope.html">酬勞袋</a><a href="toothbrush.html">旅行牙刷盒</a><a href="sachet.html">系香包</a><a href="{REPO}">GitHub</a></nav>
+</div></footer>'''
+
+
+def env_thumb():
+    """從摺疊模型取出 1 號面（封面），去掉編號徽章，當作首頁縮圖。"""
+    fold = (PARTS / 'envelope-fold.html').read_text()
+    m = re.search(r'<div class="piece" id="p1">.*?<div class="face front">(<svg.*?</svg>)</div>', fold, re.S)
+    svg = m.group(1)
+    svg = re.sub(r'<g class="num">.*?</g>', '', svg, flags=re.S)
+    svg = re.sub(r'id="(k1b?)"', r'id="t\1"', svg).replace('url(#k1)', 'url(#tk1)').replace('url(#k1b)', 'url(#tk1b)')
+    svg = re.sub(r' width="[^"]+" height="[^"]+"', ' aria-hidden="true"', svg, count=1)
+    return svg
+
+
+def build():
+    cache = {}
+    for key, href, _ in PAGES:
+        t = (SRC / href).read_text()
+        t = re.sub(r'\{\{HEAD:(.*?)\|(.*?)\}\}', lambda m: head(m.group(1), m.group(2)), t)
+        t = re.sub(r'\{\{NAV:(\w+)\}\}', lambda m: nav(m.group(1)), t)
+        t = t.replace('{{FOOT}}', foot())
+        if '{{ENV_THUMB}}' in t:
+            cache.setdefault('thumb', env_thumb())
+            t = t.replace('{{ENV_THUMB}}', cache['thumb'])
+        t = re.sub(r'\{\{PART:([\w.-]+)\}\}', lambda m: (PARTS / m.group(1)).read_text(), t)
+        t = re.sub(r'(<table class="ledger[^"]*"[^>]*>.*?</table>)', r'<div class="scroll-x">\1</div>', t, flags=re.S)
+        assert '{{' not in t, f'{href}: 尚有未替換的模板標記'
+        (ROOT / href).write_text(t)
+        print(f'{href:18s} {len(t):>8,d} bytes')
+
+
+if __name__ == '__main__':
+    build()

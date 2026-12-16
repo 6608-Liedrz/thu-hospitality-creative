@@ -1,0 +1,13 @@
+<svg viewBox="0 0 240 300" role="img" aria-labelledby="tb-t" xmlns="http://www.w3.org/2000/svg">
+<title id="tb-t">旅行牙刷盒示意：上蓋與杯身兩段式，闔起像一支膠囊</title>
+<ellipse cx="120" cy="282" rx="58" ry="7" fill="#00385A" opacity=".35"/>
+<!-- 杯身 -->
+<path d="M82 112 H158 V262 a14 14 0 0 1 -14 14 H96 a14 14 0 0 1 -14 -14 Z" fill="#F5F1E8" stroke="#1D2B4A" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M90 120 V258" stroke="#1D2B4A" stroke-opacity=".12" stroke-width="6" stroke-linecap="round"/>
+<!-- 上蓋：房子形的屋頂，坡度同信封 -->
+<path d="M82 112 V44 L120 21 L158 44 V112 Z" fill="#0066A1" stroke="#1D2B4A" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M82 104 H158" stroke="#1D2B4A" stroke-width="2.5"/>
+<!-- 圖釘：接縫左上角 -->
+<circle cx="82" cy="112" r="8" fill="#FDDB5D" stroke="#1D2B4A" stroke-width="2"/>
+<text x="120" y="210" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, sans-serif" font-size="13" font-weight="700" fill="#1D2B4A" letter-spacing="2">THU</text>
+</svg>

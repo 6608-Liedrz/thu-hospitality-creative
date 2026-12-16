@@ -1,0 +1,8 @@
+<svg viewBox="0 0 240 260" role="img" aria-labelledby="sc-t" xmlns="http://www.w3.org/2000/svg">
+<title id="sc-t">系香包示意：方形小袋，上緣是房子形的蓋片，黃點像圖釘</title>
+<ellipse cx="120" cy="244" rx="72" ry="7" fill="#00385A" opacity=".35"/>
+<rect x="50" y="90" width="140" height="146" fill="#F5F1E8" stroke="#1D2B4A" stroke-width="2.5"/>
+<path d="M50 90 L120 48 L190 90 L190 132 L120 158 L50 132 Z" fill="#0066A1" stroke="#1D2B4A" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="120" cy="158" r="8" fill="#FDDB5D" stroke="#1D2B4A" stroke-width="2"/>
+<g fill="#FDDB5D" stroke="#1D2B4A" stroke-width="1.2"><circle cx="82" cy="200" r="4"/><circle cx="96" cy="212" r="3"/><circle cx="150" cy="196" r="3.5"/><circle cx="162" cy="214" r="4"/><circle cx="120" cy="206" r="2.5"/></g>
+</svg>
