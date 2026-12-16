@@ -161,7 +161,7 @@ figcaption { font-size: 14px; color: var(--ink-2); margin-top: 12px; }
 /* 牙刷盒三種用法 */
 .uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 40px); }
 .uses figure { margin: 0; }
-.uses svg { width: 100%; height: auto; background: var(--stage); }
+.uses svg { display: block; width: 100%; height: clamp(260px, 26vw, 360px); background: var(--stage); padding: 20px 0 8px; }
 .uses h3 { margin-top: 16px; }
 .uses figcaption { margin-top: 0; font-size: 16px; }
 @media (max-width: 720px) { .uses { grid-template-columns: 1fr; } }
@@ -503,3 +503,19 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 44px; }
 /* 牙刷盒印刷位置圖 */
 .tb-spec-fig { margin: clamp(40px, 5vw, 64px) 0 0; background: #fff; padding: clamp(12px, 2.5vw, 32px); }
 .tb-spec { display: block; width: 100%; height: auto; }
+
+.mini .tb-thumb { height: min(220px, 100cqh); width: auto; }
+
+/* 系的味道 */
+.scents article p b { font-weight: 700; color: var(--ink); }
+.notes { display: grid; grid-template-columns: 4em 1fr; margin: 16px 0 18px; border-top: 1px solid var(--line); }
+.notes dt, .notes dd { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.notes dt { color: var(--ink-2); font-size: 15px; line-height: 31px; }
+.ledger tr.phase th { background: var(--stage); font-size: 15px; padding-top: 14px; }
+.checks { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.checks li { padding: 20px 0 20px 34px; border-bottom: 1px solid var(--line); position: relative; }
+.checks li::before { content: ""; position: absolute; left: 4px; top: 27px; width: 14px; height: 8px; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg); }
+.checks h3 { margin-bottom: .3em; }
+.checks p { margin: 0; color: var(--ink-2); }
+.src-list { margin: 8px 0 0; padding-left: 1.2em; color: var(--ink-2); font-size: 15px; }
+.src-list li { margin: .4em 0; }

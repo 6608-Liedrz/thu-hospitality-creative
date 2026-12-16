@@ -20,7 +20,7 @@ REPO = 'https://github.com/6608-Liedrz/thu-hospitality-creative'
 NAV_ITEMS = [('index', 'index.html', '概覽'), ('products', 'products.html', '產品'), ('customize', 'customize.html', '訂製')]
 NAV_PARENT = {'envelope': 'products', 'toothbrush': 'products', 'sachet': 'products'}   # 產品頁在導覽列標成「產品」
 PAGES = [('index', 'index.html', '概覽'), ('products', 'products.html', '產品'), ('envelope', 'envelope.html', '酬勞袋'),
-         ('toothbrush', 'toothbrush.html', '旅行牙刷盒'), ('sachet', 'sachet.html', '系香系列'),
+         ('toothbrush', 'toothbrush.html', '旅行牙刷盒'), ('sachet', 'sachet.html', '系的味道'),
          ('customize', 'customize.html', '訂製'), ('privacy', 'privacy.html', '隱私與 Cookie')]
 EXTRA = []
 
@@ -65,7 +65,7 @@ def foot():
 <p>指導老師：朱惠玲老師　設計與報告：立言</p>
 <p>本網站為課程設計提案，圖面皆為模擬示意，實際成品以打樣為準。</p>
 </div>
-<nav aria-label="頁尾連結"><a href="index.html">概覽</a><a href="envelope.html">酬勞袋</a><a href="toothbrush.html">旅行牙刷盒</a><a href="sachet.html">系香系列</a><a href="customize.html">配色訂製</a><a href="privacy.html">隱私與 Cookie</a><a href="{REPO}">GitHub</a></nav>
+<nav aria-label="頁尾連結"><a href="index.html">概覽</a><a href="envelope.html">酬勞袋</a><a href="toothbrush.html">旅行牙刷盒</a><a href="sachet.html">系的味道</a><a href="customize.html">配色訂製</a><a href="privacy.html">隱私與 Cookie</a><a href="{REPO}">GitHub</a></nav>
 </div></footer>'''
 
 

@@ -114,3 +114,32 @@ printsvg = (f'<svg class="tb-spec" viewBox="0 0 312 256" role="img" aria-label="
             f'<defs>{grads(q)}</defs><rect width="312" height="256" fill="#fff"/>{spec}</svg>')
 open(OUT + 'toothbrush-print.svg', 'w').write(printsvg)
 print('ok')
+
+# ---------------- 單支闔起（貨架小圖用）與三種用法 ----------------
+p = 'tbc'
+open(OUT + 'toothbrush-closed.svg', 'w').write(
+    f'<svg class="tb-thumb" viewBox="-4 -2 {W + 8} {H + 8}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>{grads(p)}</defs>{capsule(0, 0, p)}</svg>')
+
+def brushes(x, y):
+    """化妝刷與筆（示意）。"""
+    g = ''
+    for i, (dx, h, head) in enumerate([(14, 70, '#D9C9B0'), (27, 82, '#C9B79C'), (41, 62, None)]):
+        g += f'<rect x="{x + dx}" y="{y + 100 - h}" width="5" height="{h}" rx="2.5" fill="{"#8E8B86" if head else "#5E7FA3"}"/>'
+        if head:
+            g += f'<path d="M{x + dx - 2},{y + 100 - h} Q{x + dx + 2.5},{y + 100 - h - 26} {x + dx + 7},{y + 100 - h} Z" fill="{head}"/>'
+        else:
+            g += f'<path d="M{x + dx},{y + 100 - h} L{x + dx + 2.5},{y + 100 - h - 7} L{x + dx + 5},{y + 100 - h} Z" fill="#3E5F84"/>'
+    return g
+
+def use_fig(key, title, cap, body, vb):
+    return (f'<figure><svg viewBox="{vb}" role="img" aria-labelledby="u-{key}" xmlns="http://www.w3.org/2000/svg"><title id="u-{key}">{title}</title>'
+            f'<defs>{grads("u" + key)}</defs>{body}</svg><figcaption>{cap}</figcaption></figure>')
+uses = (use_fig('a', '收納：牙刷與牙膏收進下層，蓋上上蓋', '<h3>收納</h3>牙刷、牙膏放進下層，蓋上上蓋就能丟進背包。',
+                capsule(10, 6, 'ua'), f'0 0 {W + 20} {H + 14}')
+        + use_fig('b', '牙杯：上蓋倒過來就是 180 ml 漱口杯', '<h3>牙杯</h3>上蓋倒過來就是 180 ml 漱口杯，不必再跟旅館要杯子。',
+                  cup(10, 6 + H - CAP, 'ub') + brush_paste(10 + W + 6, 6 + CAP - 18 - 80) + capsule(10 + W + 6, 6, 'ub', closed=False),
+                  f'0 0 {2 * W + 26} {H + 14}')
+        + use_fig('c', '刷具筒：回家後放化妝刷或筆', '<h3>刷具筒</h3>旅行結束，放化妝刷、眉筆或原子筆都合適。',
+                  brushes(10, 6 + CAP - 18 - 80) + capsule(10, 6, 'uc', closed=False), f'0 0 {W + 20} {H + 14}'))
+open(OUT + 'toothbrush-uses.html', 'w').write(uses)
+print('uses ok')
