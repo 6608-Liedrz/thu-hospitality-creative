@@ -8,7 +8,7 @@
 結構推論：心形原本跨在正、背面之間的摺線上，所以 P1 的鉸鏈放在封面左邊（和 P2 相接），
 P3 的鉸鏈在右邊。心形剪裁線（只印線，不做齒孔壓模）印在 P1 和 P2 兩層，剪下來是一整顆心；P3（面 5）另印心形與明細框兩道剪裁線。
 2026-12-17 修改：P3（面 5）拉高到心形最上緣 y = 23，明細卡寬度不變、往左上移（v 8..102、y 29..178），
-口袋面印兩道剪裁線：心形、L 形。先剪心形，再沿 L 形把整張明細葉剪掉，留下右側約 15 mm 與底部約 40 mm 的 L 形，成為裝香片的掛牌包。
+口袋面印兩道剪裁線：心形、L 形。先沿 L 形把整張明細葉剪掉（只剪口袋面），再闔上封面剪心形，留下右側約 15 mm 與底部約 40 mm 的 L 形，成為裝香片的掛牌包。
 
 座標（mm）：
 - 闔起正面座標：P1 與 P2 的摺線在 x = 0，P3 的摺線在 x = 120。
@@ -72,16 +72,14 @@ CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 + CDY))
 cx0, cx1, cy0, cy1 = CARD
 kx0, kx1, ky0, ky1 = 2, cx1 + CUTM, Y3, cy1 + CUTM   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 L 形
 DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
-guide_under = (f'<clipPath id="h3-p3clip"><rect x="2" y="{Y3}" width="118" height="{220 - Y3}"/></clipPath><g clip-path="url(#h3-p3clip)">'
-               f'<path d="{HP}" transform="scale(-1,1)" style="stroke:{L}" stroke-width="0.5" {DASH}/>'
-               f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" style="stroke:{L}" stroke-width="0.6" {DASH}/></g>')
+guide_under = (f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" style="stroke:{L}" stroke-width="0.6" {DASH}/>')
 guide_over = (f'<clipPath id="h3-cardclip"><rect x="{cx0}" y="{cy0}" width="{cx1 - cx0}" height="{cy1 - cy0}"/></clipPath>'
               f'<g clip-path="url(#h3-cardclip)"><path d="{HP}" transform="scale(-1,1)" style="stroke:{G}" stroke-width="0.45" {DASH}/></g>')
 tx = (cx0 + cx1) / 2
-guide_txt = (t(tx, ky1 + 7, '剪裁順序', 3, 700, OG) + t(tx, ky1 + 13, '① 先沿心形虛線剪下，交給客人', 2.8, 400, OG)
-             + t(tx, ky1 + 18.5, '② 再沿 L 形虛線剪掉整張明細葉，留下右側與底部', 2.8, 400, OG))
+guide_txt = (t(tx, ky1 + 7, '剪裁順序', 3, 700, OG) + t(tx, ky1 + 13, '① 先沿 L 形虛線剪掉整張明細葉（只剪這一頁）', 2.8, 400, OG)
+             + t(tx, ky1 + 18.5, '② 再闔上封面，沿封面上的心形剪下，交給客人', 2.8, 400, OG))
 f5 = (f'<rect x="2" y="{Y3}" width="118" height="{220 - Y3}" style="fill:{G}"/>' + guide_under
-      + f'<g transform="translate({CDX},{CDY})">{card}</g>' + guide_over + guide_txt)
+      + f'<g transform="translate({CDX},{CDY})">{card}</g>' + guide_txt)
 
 # 第 5 面兩道剪裁的聯集（給 3D：剪下心形後，口袋面那塊要一起被剪掉）
 p3box = Polygon(R(2, Y3, 120, 220)) if 'R' in globals() else Polygon([(2, Y3), (120, Y3), (120, 220), (2, 220)])

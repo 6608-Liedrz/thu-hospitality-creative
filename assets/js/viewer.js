@@ -17,8 +17,7 @@ const POCKET = {
     part(pocketEl, 'p3').style.transform = `translateZ(.6mm) rotateY(${-180 * (1 - p3)}deg)`;
     part(pocketEl, 'p1').style.transform = `translateZ(1.2mm) rotateY(${180 * (1 - p1)}deg)`;
     const b = part(pocketEl, 'bills');
-    const out = c01(this.cut2 / .4);   // 剪掉明細之前，鈔票先被客人抽出來
-    b.style.transform = `translateZ(.3mm) translateY(${-90 * (1 - bill) - 150 * out}mm)`; b.style.opacity = c01(bill * 4) * (1 - out);
+    b.style.transform = `translateZ(.3mm) translateY(${-90 * (1 - bill)}mm)`; b.style.opacity = c01(bill * 4);
   },
   extent(p) {
     const p3r = c01(p * 3), fl = c01(p3r / .4), p3 = c01((p3r - .4) / .6), p1 = c01(p * 3 - 2);
@@ -43,7 +42,7 @@ const HEARTM = {
     part(heartEl, 'p3').style.transform = `translateZ(.6mm) rotateY(${180 * (1 - p3)}deg)`;
     part(heartEl, 'p1').style.transform = `translateZ(1.2mm) rotateY(${-180 * (1 - p1)}deg)`;
     const b = part(heartEl, 'bills');
-    const out = c01(this.cut2 / .4);   // 剪掉明細之前，鈔票先被客人抽出來
+    const out = c01(this.cut2 / .4);   // 剪掉明細葉之前，鈔票先被客人抽出來
     b.style.transform = `translateZ(.3mm) translateY(${-90 * (1 - bill) - 150 * out}mm)`; b.style.opacity = c01(bill * 4) * (1 - out);
     // 剪下心形：先把兩層心形往左滑出口袋（a），再往前移、把背面那半張攤開成一整顆心（b）
     const torn = this.tear > .001, a = easeIO(c01(this.tear / .45)), bb = easeIO(c01((this.tear - .45) / .55));
@@ -227,25 +226,31 @@ function animTo(key, to, done, ms) {
   const dur = reduce.matches ? 1 : (ms || 420 + 900 * Math.abs(to - from));
   fold = { key, from, to, t0: performance.now(), dur, done }; kick();
 }
-// 先把衣櫃桿拿掉、心形放回去，再做下一個動作
+// 復原：先拿掉衣櫃桿，再放回心形，最後放回明細葉
 function restore(done) {
   if (M.hang > 1e-3) animTo('hang', 0, () => restore(done), 700);
-  else if (M.cut2 > 1e-3) animTo('cut2', 0, () => restore(done), 900);
-  else if (M.tear > 1e-3) animTo('tear', 0, done, 1300);
+  else if (M.tear > 1e-3) animTo('tear', 0, () => restore(done), 1300);
+  else if (M.cut2 > 1e-3) animTo('cut2', 0, done, 1000);
   else done && done();
 }
 const foldTo = p => done => restore(() => animTo('p', p, done));
-function tearOut(done) {
-  const go = () => animTo('tear', 1, done, 1900);
-  if (M.hang > 1e-3) animTo('hang', 0, () => tearOut(done), 700);
-  else if (M.cut2 > 1e-3) animTo('cut2', 0, () => tearOut(done), 900);
-  else if (M.p < 1 - 1e-3) animTo('p', 1, go); else go();
+// 第一刀：打開封面、抽出鈔票，把整張明細葉剪掉（只剪口袋面）
+function cutOut(done) {
+  const go = () => animTo('p', 2 / 3, () => { view('front'); animTo('cut2', 1, done, 1500); });
+  if (M.hang > 1e-3) animTo('hang', 0, () => cutOut(done), 700);
+  else if (M.tear > 1e-3) animTo('tear', 0, () => cutOut(done), 1300);
+  else go();
 }
-function cutOut(done) { tearOut(() => animTo('cut2', 1, done, 1300)); }
-function hangUp(done) { cutOut(() => { view('hang'); animTo('hang', 1, done, 1200); }); }
+// 第二刀：闔上封面，沿心形剪下
+function tearOut(done) {
+  if (M.hang > 1e-3) { animTo('hang', 0, () => tearOut(done), 700); return; }
+  const go = () => animTo('p', 1, () => animTo('tear', 1, done, 1900));
+  if (M.cut2 < 1 - 1e-3) cutOut(go); else go();
+}
+function hangUp(done) { tearOut(() => { view('hang'); animTo('hang', 1, done, 1200); }); }
 const PREP = [['攤平', foldTo(0)], ['摺成口袋', foldTo(1 / 3)], ['放入鈔票', foldTo(2 / 3)], ['蓋上封面', foldTo(1)]].map(([t, run]) => ({ t, g: 0, run }));
 POCKET.steps = [...PREP, { t: '打開封面', g: 1, run: foldTo(2 / 3) }];
-HEARTM.steps = [...PREP, { t: '剪下心形', g: 1, run: tearOut }, { t: '剪掉明細葉', g: 1, run: cutOut }, { t: '掛上衣櫃桿', g: 1, run: hangUp }];
+HEARTM.steps = [...PREP, { t: '剪掉明細葉', g: 1, run: cutOut }, { t: '剪下心形', g: 1, run: tearOut }, { t: '掛上衣櫃桿', g: 1, run: hangUp }];
 
 function markStep(i) {
   M.cur = i;
@@ -254,7 +259,7 @@ function markStep(i) {
 }
 function syncRestore() {
   const b = q('#vw-restore'); if (!b) return;
-  const show = M === HEARTM && HEARTM.tear > 1e-3;
+  const show = M === HEARTM && (HEARTM.tear > 1e-3 || HEARTM.cut2 > 1e-3);
   if (b.hidden === show) b.hidden = !show;
 }
 function runStep(i, done) { markStep(i); M.steps[i].run(done); }
