@@ -54,16 +54,13 @@ def t(x, y, s, size, w=400, col=INK, a='middle', extra=''):
 G, L, M, OG = 'var(--cz-ground)', 'var(--cz-line)', 'var(--cz-mark)', 'var(--cz-on-ground)'
 # 面 2：P1 內頁（打開後左頁，鉸鏈在右邊 w = 120）。心形在 w 26..120，謝詞放左側窄條與心尖下方
 f2 = f'<rect x="0" y="0" width="120" height="220" style="fill:{G}"/>'
-f2 += f'<path d="{HP}" transform="translate(120,0) scale(-1,1)" style="fill:{CREAM}" opacity=".96"/>'
-step = 7.5 * 1.12
-for i, c in enumerate(V.S.L1):
-    f2 += t(17.5, 36 + i * step + 0.88 * 7.5, c, 7.5, 700, OG)
-f2 += f'<path d="M17.5,{36 + 6 * step + 3:.1f} v9" style="stroke:{L}" stroke-width="0.8"/>'
-for i, c in enumerate(V.S.L2):
-    f2 += t(8.2, 36.6 + i * 3.2 * 1.45 + 0.88 * 3.2, V.S.VERT.get(c, c), 3.2, 400, OG)
-f2 += t(8, 208, V.S.SIGN, 3.2, 700, OG, 'start', 'letter-spacing="0.13"')
-# 面 4：P2 內頁（打開後右頁，左邊 v = 0 接 P1）。心形在 v 0..94，口袋上緣以上露出
-f4 = f'<rect x="0" y="0" width="120" height="220" style="fill:{G}"/><path d="{HP}" transform="scale(-1,1)" style="fill:{CREAM}" opacity=".96"/>'
+# 2026-12-17：兩頁內側的心形不印（剪下的心背面與內頁同色）；謝詞改成橫排放在心尖下方（y > 158），不會被剪掉
+f2 += t(12, 180, ''.join(V.S.L1), 8.5, 700, OG, 'start', 'letter-spacing="0.9"')
+f2 += f'<path d="M12,187 h12" style="stroke:{L}" stroke-width="0.8"/>'
+f2 += t(12, 196, ''.join(V.S.L2), 3.6, 400, OG, 'start', 'letter-spacing="0.35"')
+f2 += t(12, 208, V.S.SIGN, 3.2, 700, OG, 'start', 'letter-spacing="0.13"')
+# 面 4：P2 內頁（打開後右頁，左邊 v = 0 接 P1）：不印心形，整頁底色，被面 5 蓋住
+f4 = f'<rect x="0" y="0" width="120" height="220" style="fill:{G}"/>'
 # 面 5：P3 口袋面（打開後疊在面 4 上，v 2..120、y 23..220）：明細卡＋心形與明細框剪裁線
 card, _ = V.card(pin='corner')
 card = card.replace(f'fill="{V.BLUE}"', f'style="fill:{M}"') if hasattr(V, 'BLUE') else card
@@ -75,12 +72,9 @@ CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 + CDY))
 cx0, cx1, cy0, cy1 = CARD
 kx0, kx1, ky0, ky1 = 2, KR, Y3, KB   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 L 形
 DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
-SCISSORS = ('<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.45" style="stroke:%s"><circle cx="-1.3" cy="-1.9" r="1"/><circle cx="1.3" cy="-1.9" r="1"/>'
-            '<path d="M-1.1,-1 L1.8,3.4 M1.1,-1 L-1.8,3.4"/></g>' % L)
-# 剪除區做成一張「要被剪掉的紙」：奶油色整頁、實線剪裁線（兩邊是頁面邊緣，不用線）、線上一把小剪刀
+# 剪除區做成一張「要被剪掉的紙」：奶油色整頁、實線剪裁線（兩邊是頁面邊緣，不用線）
 sheet = f'<rect x="{kx0}" y="{ky0}" width="{kx1 - kx0}" height="{ky1 - ky0}" style="fill:{CREAM}"/>'
-guide_under = (sheet + f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" fill="none" style="stroke:{L}" stroke-width="0.7"/>'
-               f'<g transform="translate({kx1 + 5.5},{ky0 + 14}) rotate(180)">{SCISSORS}</g>')
+guide_under = (sheet + f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" fill="none" style="stroke:{L}" stroke-width="0.7"/>')
 tx = (cx0 + cx1) / 2
 guide_txt = (t(tx, ky1 + 7, '剪裁順序', 3, 700, OG) + t(tx, ky1 + 13, '① 先沿 L 形實線剪掉整張明細葉（只剪這一頁）', 2.8, 400, OG)
              + t(tx, ky1 + 18.5, '② 再闔上封面，沿封面上的心形剪下，交給客人', 2.8, 400, OG))
@@ -184,7 +178,7 @@ sideB = (f'<path d="{outline([B1, B2])[1]}" style="fill:{G}"/>'
          f'<path d="{bleedB}" fill="none" stroke="{BLEED}" stroke-width="0.35"/><path d="{cutB}" fill="none" stroke="{CUT}" stroke-width="0.45"/>'
          f'<use href="#h3-heart" transform="translate(120,0) scale(-1,1)" fill="none" stroke="{FOLD}" stroke-width="0.35" stroke-dasharray="1 0.6"/>'
          + ''.join(f'<path d="M{a},{b} L{c},{d}" stroke="{FOLD}" stroke-width="0.45" stroke-dasharray="2 1.5"/>' for a, b, c, d in [(120, 0, 120, 220), (240, Y3, 240, 220), (122, 220, 240, 220)])
-         + t(60, 250, '面 2　謝詞', 3.4, 700, '#333') + t(60, 256, '剪下的心背面是奶油色，可以寫字', 3, 400, '#333')
+         + t(60, 250, '面 2　謝詞', 3.4, 700, '#333') + t(60, 256, '兩頁內側不印心形；謝詞橫排在心尖下方', 3, 400, '#333')
          + t(180, 250, '面 4　內頁', 3.4, 700, '#333') + t(180, 241, '黏貼片：不印墨、上膠', 3, 400, NOTE)
          + t(299, 250, '面 6　不印墨', 3.4, 700, NOTE) + t(299, 256, '朝內貼在面 4 上，看不到', 3, 400, '#333')
          + dim(0, -10, 358, -10, '358') + dim(0, -4.5, 120, -4.5, '120') + dim(120, -4.5, 240, -4.5, '120') + dim(240, -4.5, 358, -4.5, '118')
