@@ -63,6 +63,7 @@ f2 += t(12, 208, V.S.SIGN, 3.2, 700, OG, 'start', 'letter-spacing="0.13"')
 # 面 4：P2 內頁（打開後右頁，左邊 v = 0 接 P1）：不印心形，整頁底色，被面 5 蓋住
 f4 = f'<rect x="0" y="0" width="120" height="220" style="fill:{G}"/>'
 # 面 5：P3 口袋面（打開後疊在面 4 上，v 2..120、y 23..220）：明細卡＋心形與明細框剪裁線
+V.L = 13.5   # 2026-12-17：表格左緣內縮 9.5 mm（左側留白減半），右緣不動，表格變寬
 card, _ = V.card(pin='corner')
 card = card.replace(f'fill="{V.BLUE}"', f'style="fill:{M}"') if hasattr(V, 'BLUE') else card
 card = re.sub(r'(<text[^>]*?)fill="#0066A1"', rf'\1style="fill:{M}"', card)
@@ -71,7 +72,7 @@ card = re.sub(r'<circle cx="16" cy="66" r="2.0" fill="[^"]*"/>', '', card)
 card = re.sub(r'<text[^>]*>致</text>', '', card)
 _m = re.match(r'(<rect[^>]*?)height="149"([^>]*/>)', card); assert _m
 card = _m.group(1) + f'height="{149 - CUT_S}"' + _m.group(2) + f'<g transform="translate(0,{-CUT_S})">' + card[_m.end():] + '</g>'   # 原本左上角的圓點拿掉，換成小愛心
-card += f'<path d="{HP}" transform="translate(26,70.5) scale(.03) translate(0,-90.7)" fill="#FDDB5D"/>'
+card += f'<path d="{HP}" transform="translate({V.L + 3},70.5) scale(.03) translate(0,-90.7)" fill="#FDDB5D"/>'
 CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 - CUT_S + CDY))
 cx0, cx1, cy0, cy1 = CARD
 kx0, kx1, ky0, ky1 = 2, KR, Y3, KB   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 L 形
@@ -80,7 +81,7 @@ DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
 sheet = f'<rect x="{kx0}" y="{ky0}" width="{kx1 - kx0}" height="{ky1 - ky0}" style="fill:{CREAM}"/>'
 guide_under = (sheet + f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" fill="none" style="stroke:{L}" stroke-width="0.7"/>')
 tx = (cx0 + cx1) / 2
-GX, GS, GB = 21, 5.8, 208   # 靠左（對齊明細表文字左緣）、行距、最後一行基線＝左頁落款基線（y 208）
+GX, GS, GB = V.L + CDX, 5.8, 208   # 靠左（對齊明細表文字左緣）、行距、最後一行基線＝左頁落款基線（y 208）
 guide_txt = (t(GX, GB - 3 * GS, '三步，把這份心意帶回家', 3.2, 700, OG, 'start')
              + t(GX, GB - 2 * GS, '① 點收完畢，沿黃線剪下這頁明細，留下 L 形小口袋', 3.2, 400, OG, 'start')
              + t(GX, GB - GS, '② 闔上封面，沿心形外緣剪下，這顆心送給您', 3.2, 400, OG, 'start')
