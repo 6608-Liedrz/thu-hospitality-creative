@@ -34,8 +34,9 @@ FONT = 'Noto Sans TC, Noto Sans CJK TC, sans-serif'
 CREAM, INK, GREY = '#F5F1E8', '#1D2B4A', '#595757'
 CUT, FOLD, BLEED, NOTE = '#1A1A1A', '#E60012', '#00A651', '#0068B7'
 Y3 = 23                       # 口袋口（P3 上緣）＝心形最上緣（2026-12-17 起；原本 51）
-KR, KB = 111, 180.5          # 明細葉剪除區：v 2..KR、y 23..KB（右側留 9、底部留 39.5 的 L 形）
-CDX, CDY = (2 + 120) / 2 - 63, (Y3 + KB) / 2 - 140.5 + 3.25   # 明細卡（原位 v16..110、y66..215，94 × 149）在剪除區內水平、垂直置中
+KR, KB = 111, 167          # 明細葉剪除區：v 2..KR、y 23..KB（右側留 9、底部留 53 的 L 形）
+CUT_S = 13.5   # 2026-12-17：拿掉「致」那一列（背面已有謹致），內容整體上移，卡片變矮
+CDX, CDY = (2 + 120) / 2 - 63, (Y3 + KB) / 2 - (66 + (149 - CUT_S) / 2) + 3.25   # 明細卡（原位 v16..110、y66..215，94 × 149）在剪除區內水平、垂直置中
 CUTM = 2.5                    # 明細剪裁框離卡片的邊距
 def P(pts): return ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
 
@@ -66,9 +67,12 @@ card, _ = V.card(pin='corner')
 card = card.replace(f'fill="{V.BLUE}"', f'style="fill:{M}"') if hasattr(V, 'BLUE') else card
 card = re.sub(r'(<text[^>]*?)fill="#0066A1"', rf'\1style="fill:{M}"', card)
 card = card.replace(f'font-family="{V.FONT}"', f'font-family="{FONT}"')
-card = re.sub(r'<circle cx="16" cy="66" r="2.0" fill="[^"]*"/>', '', card)   # 原本左上角的圓點拿掉，換成小愛心
+card = re.sub(r'<circle cx="16" cy="66" r="2.0" fill="[^"]*"/>', '', card)
+card = re.sub(r'<text[^>]*>致</text>', '', card)
+_m = re.match(r'(<rect[^>]*?)height="149"([^>]*/>)', card); assert _m
+card = _m.group(1) + f'height="{149 - CUT_S}"' + _m.group(2) + f'<g transform="translate(0,{-CUT_S})">' + card[_m.end():] + '</g>'   # 原本左上角的圓點拿掉，換成小愛心
 card += f'<path d="{HP}" transform="translate(26,70.5) scale(.03) translate(0,-90.7)" fill="#FDDB5D"/>'
-CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 + CDY))
+CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 - CUT_S + CDY))
 cx0, cx1, cy0, cy1 = CARD
 kx0, kx1, ky0, ky1 = 2, KR, Y3, KB   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 L 形
 DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
