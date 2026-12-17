@@ -76,10 +76,11 @@ DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
 sheet = f'<rect x="{kx0}" y="{ky0}" width="{kx1 - kx0}" height="{ky1 - ky0}" style="fill:{CREAM}"/>'
 guide_under = (sheet + f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" fill="none" style="stroke:{L}" stroke-width="0.7"/>')
 tx = (cx0 + cx1) / 2
-guide_txt = (t(tx, ky1 + 8, '三步，把這份心意帶回家', 3.2, 700, OG)
-             + t(tx, ky1 + 14.5, '① 點收完畢，沿黃線剪下這頁明細，留下 L 形小口袋', 2.8, 400, OG)
-             + t(tx, ky1 + 20, '② 闔上封面，沿心形外緣剪下，這顆心送給您', 2.8, 400, OG)
-             + t(tx, ky1 + 25.5, '③ 放進一片香片，掛上衣櫃，讓好心情陪著您', 2.8, 400, OG))
+GX, GS, GB = 13.3, 5.8, 208   # 靠左（對齊明細表文字左緣）、行距、最後一行基線＝左頁落款基線（y 208）
+guide_txt = (t(GX, GB - 3 * GS, '三步，把這份心意帶回家', 3.2, 700, OG, 'start')
+             + t(GX, GB - 2 * GS, '① 點收完畢，沿黃線剪下這頁明細，留下 L 形小口袋', 3.2, 400, OG, 'start')
+             + t(GX, GB - GS, '② 闔上封面，沿心形外緣剪下，這顆心送給您', 3.2, 400, OG, 'start')
+             + t(GX, GB, '③ 放進一片香片，掛上衣櫃，讓好心情陪著您', 3.2, 400, OG, 'start'))
 f5 = (f'<rect x="2" y="{Y3}" width="118" height="{220 - Y3}" style="fill:{G}"/>' + guide_under
       + f'<g transform="translate({CDX},{CDY})">{card}</g>' + guide_txt)
 
