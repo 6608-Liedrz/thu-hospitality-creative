@@ -132,7 +132,7 @@ def face(vb, body, w, h): return f'<svg width="{w}mm" height="{h}mm" viewBox="{v
 pieces = [
   ('p2', 'left:0mm;top:0mm;width:120mm;height:220mm', face('0 0 120 220', '<use href="#h3-f4"/>', 120, 220), face('-120 0 120 220', clip_use('h3v-3', -120, 120), 120, 220)),
   ('bills', 'left:4mm;top:59mm;width:74mm;height:160mm', face('4 59 74 160', ''.join(f'<rect x="{4 + i * 1.5}" y="59" width="70" height="160" rx="1.2" fill="#8DBF9A" stroke="#5E8F6B" stroke-width="0.3"/>' for i in range(3)) + f'<text x="41" y="140" font-family="{FONT}" font-size="6" font-weight="700" fill="#3F6B4C" text-anchor="middle">NT$1000</text>', 74, 160), face('4 59 74 160', '', 74, 160)),
-  ('p3', 'left:0mm;top:0mm;width:120mm;height:220mm', face('0 0 120 220', '<use href="#h3-f5"/>', 120, 220), face('0 0 120 220', '<rect x="0" y="0" width="120" height="220" fill="#FBFAF7"/>', 120, 220)),
+  ('p3', 'left:0mm;top:0mm;width:120mm;height:220mm', face('0 0 120 220', '<use href="#h3-f5"/>', 120, 220), face('0 0 120 220', '<rect x="0" y="0" width="120" height="220" style="fill:var(--cz-ground)"/>', 120, 220)),
   ('flap', 'left:2mm;top:220mm;width:118mm;height:14mm;transform-origin:50% 0%', face('2 220 118 14', '<polygon points="2,220 120,220 102,234 20,234" fill="#FBFAF7" stroke="#C9C3B6" stroke-width="0.3"/>', 118, 14), face('2 220 118 14', '<polygon points="2,220 120,220 102,234 20,234" fill="#FBFAF7"/>', 118, 14)),
   ('p1', 'left:0mm;top:0mm;width:120mm;height:220mm', face('0 0 120 220', clip_use('h3v-1', 0, 120), 120, 220), face('0 0 120 220', '<use href="#h3-f2"/>', 120, 220)),
 ]
@@ -181,15 +181,15 @@ sideA = (f'<path d="{outline([A3, A2, A1])[1]}" style="fill:{G}"/>'
 B1, B2, B3 = R(0, 0, 120, 220), R(120, 0, 240, 220), R(240, 0, 360, 220)
 BF = [(122, 220), (240, 220), (222, 234), (140, 234)]
 cutB, bleedB, _ = outline([B1, B2, B3, BF])
-sideB = (f'<path d="{outline([B1, B2])[1]}" style="fill:{G}"/>'
+sideB = (f'<path d="{outline([B1, B2, B3])[1]}" style="fill:{G}"/>'
          f'<use href="#h3-f2"/><g transform="translate(120,0)"><use href="#h3-f4"/></g>'
-         f'<polygon points="{P(B3)}" fill="url(#h3-hatch)" opacity=".55"/><polygon points="{P(BF)}" fill="url(#h3-hatch)"/>'
+         f'<polygon points="{P(BF)}" fill="url(#h3-hatch)"/>'
          f'<path d="{bleedB}" fill="none" stroke="{BLEED}" stroke-width="0.35"/><path d="{cutB}" fill="none" stroke="{CUT}" stroke-width="0.45"/>'
          f'<use href="#h3-heart" transform="translate(120,0) scale(-1,1)" fill="none" stroke="{FOLD}" stroke-width="0.35" stroke-dasharray="1 0.6"/>'
          + ''.join(f'<path d="M{a},{b} L{c},{d}" stroke="{FOLD}" stroke-width="0.45" stroke-dasharray="2 1.5"/>' for a, b, c, d in [(120, 0, 120, 220), (240, 0, 240, 220), (122, 220, 240, 220)])
          + t(60, 250, '面 2　謝詞', 3.4, 700, '#333') + t(60, 256, '兩頁內側不印心形；謝詞橫排在心尖下方', 3, 400, '#333')
          + t(180, 250, '面 4　內頁', 3.4, 700, '#333') + t(180, 241, '黏貼片：不印墨、上膠', 3, 400, NOTE)
-         + t(299, 250, '面 6　不印墨', 3.4, 700, NOTE) + t(299, 256, '朝內貼在面 4 上，看不到', 3, 400, '#333')
+         + t(300, 250, '面 6　口袋背面', 3.4, 700, '#333') + t(300, 256, '滿版底色；剪掉明細頁後，窗口看到的是這面', 3, 400, '#333')
          + dim(0, -10, 360, -10, '360') + dim(0, -4.5, 120, -4.5, '120') + dim(120, -4.5, 240, -4.5, '120') + dim(240, -4.5, 360, -4.5, '120')
          + dim(365, 0, 365, 220, '220') + dim(372, 0, 372, 234, '234') + legend(0, 268))
 sheet = lambda cls, label, body: f'<svg class="cz-dl {cls}" viewBox="-14 -18 396 292" role="img" aria-label="{label}" xmlns="http://www.w3.org/2000/svg">{body}</svg>'
@@ -230,7 +230,7 @@ a4('2', '謝詞', R(0, 0, 120, 220), '<use href="#h3-f2"/>', 120, '掀開封面�
 a4('3', '背面', R(0, 0, 120, 220), f'<g transform="translate(120,0)">{USE}</g>', 120, '原心形信封的背面圖')
 a4('4', '內頁', R(0, 0, 120, 220), '<use href="#h3-f4"/>', 120, '口袋後方，口袋口上方露出')
 a4('5', '明細卡', R(0, 0, 120, 220), '<use href="#h3-f5"/>', 120, '口袋正面，打開封面後看到')
-a4('6', '口袋背面', R(0, 0, 120, 220), '', 120, '不印墨：朝內貼在第 4 面上')
+a4('6', '口袋背面', R(0, 0, 120, 220), f'<rect x="0" y="0" width="120" height="220" style="fill:{G}"/>', 120, '滿版底色；與第 4 面貼合處的上膠位置請與印刷廠確認')
 # 展開刀模（A3 橫式 1:1）
 for side, body in (('A面外側', sideA), ('B面內側', sideB)):
     pdf(f"東海餐旅心形信封 展開刀模 {side} A3實際尺寸", f"<g transform=\"translate(16,26)\">{body}</g>"
