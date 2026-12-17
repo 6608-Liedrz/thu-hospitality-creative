@@ -8,7 +8,7 @@
 結構推論：心形原本跨在正、背面之間的摺線上，所以 P1 的鉸鏈放在封面左邊（和 P2 相接），
 P3 的鉸鏈在右邊。心形剪裁線（只印線，不做齒孔壓模）印在 P1 和 P2 兩層，剪下來是一整顆心；P3（面 5）另印心形與明細框兩道剪裁線。
 2026-12-17 修改：P3（面 5）拉高到心形最上緣 y = 23，明細卡寬度不變、往左上移（v 8..102、y 29..178），
-口袋面印兩道剪裁線：心形、L 形。先沿 L 形把整張明細葉剪掉（只剪口袋面），再闔上封面剪心形，留下右側約 9 mm 與底部約 40 mm 的 L 形，成為裝香片的掛牌包。
+口袋面印兩道剪裁線：心形、U 形。先沿 U 形把整張明細葉剪掉（只剪口袋面），再闔上封面剪心形，留下左側約 6 mm、右側約 8 mm 與底部約 40 mm 的 U 形，成為裝香片的掛牌包。
 
 座標（mm）：
 - 闔起正面座標：P1 與 P2 的摺線在 x = 0，P3 的摺線在 x = 120。
@@ -34,9 +34,9 @@ FONT = 'Noto Sans TC, Noto Sans CJK TC, sans-serif'
 CREAM, INK, GREY = '#F5F1E8', '#1D2B4A', '#595757'
 CUT, FOLD, BLEED, NOTE = '#1A1A1A', '#E60012', '#00A651', '#0068B7'
 Y3 = 23                       # 口袋口（P3 上緣）＝心形最上緣（2026-12-17 起；原本 51）
-KR, KB = 111, 167          # 明細葉剪除區：v 2..KR、y 23..KB（右側留 9、底部留 53 的 L 形）
+KR, KB = 112, 167          # 明細葉剪除區：v 2..KR、y 23..KB（右側留 9、底部留 53 的 U 形）
 CUT_S = 13.5   # 2026-12-17：拿掉「致」那一列（背面已有謹致），內容整體上移，卡片變矮
-CDX, CDY = (2 + 120) / 2 - 63, (Y3 + KB) / 2 - (66 + (149 - CUT_S) / 2) + 3.25   # 明細卡（原位 v16..110、y66..215，94 × 149）在剪除區內水平、垂直置中
+CDX, CDY = -8, (Y3 + KB) / 2 - (66 + (149 - CUT_S) / 2) + 3.25   # 明細卡（原位 v16..110、y66..215，94 × 149）在剪除區內水平、垂直置中
 CUTM = 2.5                    # 明細剪裁框離卡片的邊距
 def P(pts): return ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
 
@@ -63,7 +63,7 @@ f2 += t(12, 208, V.S.SIGN, 3.2, 700, OG, 'start', 'letter-spacing="0.13"')
 # 面 4：P2 內頁（打開後右頁，左邊 v = 0 接 P1）：不印心形，整頁底色，被面 5 蓋住
 f4 = f'<rect x="0" y="0" width="120" height="220" style="fill:{G}"/>'
 # 面 5：P3 口袋面（打開後疊在面 4 上，v 2..120、y 23..220）：明細卡＋心形與明細框剪裁線
-V.L = 13.5   # 2026-12-17：表格左緣內縮 9.5 mm（左側留白減半），右緣不動，表格變寬
+V.R = 115; V.L = 21  # 表格 v13..107（寬 94）；  # 2026-12-17：表格左緣內縮 9.5 mm（左側留白減半），右緣不動，表格變寬
 card, _ = V.card(pin='corner')
 card = card.replace(f'fill="{V.BLUE}"', f'style="fill:{M}"') if hasattr(V, 'BLUE') else card
 card = re.sub(r'(<text[^>]*?)fill="#0066A1"', rf'\1style="fill:{M}"', card)
@@ -72,22 +72,23 @@ card = re.sub(r'<circle cx="16" cy="66" r="2.0" fill="[^"]*"/>', '', card)
 card = re.sub(r'<text[^>]*>致</text>', '', card)
 _m = re.match(r'(<rect[^>]*?)height="149"([^>]*/>)', card); assert _m
 card = _m.group(1) + f'height="{149 - CUT_S}"' + _m.group(2) + f'<g transform="translate(0,{-CUT_S})">' + card[_m.end():] + '</g>'   # 原本左上角的圓點拿掉，換成小愛心
-card += f'<path d="{HP}" transform="translate({V.L + 3},70.5) scale(.03) translate(0,-90.7)" fill="#FDDB5D"/>'
+card += f'<path d="{HP}" transform="translate({V.L + 3},70.5) scale(.03) translate(0,-90.7)" style="fill:{G}"/>'
 CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 - CUT_S + CDY))
 cx0, cx1, cy0, cy1 = CARD
-kx0, kx1, ky0, ky1 = 2, KR, Y3, KB   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 L 形
+kx0, kx1, ky0, ky1 = 8, KR, Y3, KB   # 2026-12-17：剪除區改成置中的方框（左右各留約 6～8 mm 的邊），上緣是頁面邊
+_unused = None   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 U 形
 DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
 # 剪除區做成一張「要被剪掉的紙」：奶油色整頁、實線剪裁線（兩邊是頁面邊緣，不用線）
 sheet = f'<rect x="{kx0}" y="{ky0}" width="{kx1 - kx0}" height="{ky1 - ky0}" style="fill:{CREAM}"/>'
-guide_under = (sheet + f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" fill="none" style="stroke:{L}" stroke-width="0.7"/>')
+guide_line = (f'<path d="M{kx0},{ky0} V{ky1} H{kx1} V{ky0}" fill="none" style="stroke:{L}" stroke-width="0.7"/>')
 tx = (cx0 + cx1) / 2
 GX, GS, GB = V.L + CDX, 5.8, 208   # 靠左（對齊明細表文字左緣）、行距、最後一行基線＝左頁落款基線（y 208）
 guide_txt = (t(GX, GB - 3 * GS, '三步，把這份心意帶回家', 3.2, 700, OG, 'start')
-             + t(GX, GB - 2 * GS, '① 點收完畢，沿黃線剪下這頁明細，留下 L 形小口袋', 3.2, 400, OG, 'start')
+             + t(GX, GB - 2 * GS, '① 點收完畢，沿黃線剪下這頁明細，留下 U 形小口袋', 3.2, 400, OG, 'start')
              + t(GX, GB - GS, '② 闔上封面，沿心形外緣剪下，這顆心送給您', 3.2, 400, OG, 'start')
              + t(GX, GB, '③ 放進一片香片，掛上衣櫃，讓好心情陪著您', 3.2, 400, OG, 'start'))
-f5 = (f'<rect x="2" y="{Y3}" width="118" height="{220 - Y3}" style="fill:{G}"/>' + guide_under
-      + f'<g transform="translate({CDX},{CDY})">{card}</g>' + guide_txt)
+f5 = (f'<rect x="2" y="{Y3}" width="118" height="{220 - Y3}" style="fill:{G}"/>' + sheet
+      + f'<g transform="translate({CDX},{CDY})">{card}</g>' + guide_line + guide_txt)
 
 # 第 5 面兩道剪裁的聯集（給 3D：剪下心形後，口袋面那塊要一起被剪掉）
 p3box = Polygon(R(2, Y3, 120, 220)) if 'R' in globals() else Polygon([(2, Y3), (120, Y3), (120, 220), (2, 220)])
