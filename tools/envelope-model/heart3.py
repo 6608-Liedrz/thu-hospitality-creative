@@ -8,12 +8,12 @@
 結構推論：心形原本跨在正、背面之間的摺線上，所以 P1 的鉸鏈放在封面左邊（和 P2 相接），
 P3 的鉸鏈在右邊。心形剪裁線（只印線，不做齒孔壓模）印在 P1 和 P2 兩層，剪下來是一整顆心；P3（面 5）另印心形與明細框兩道剪裁線。
 2026-12-17 修改：P3（面 5）拉高到心形最上緣 y = 23，明細卡寬度不變、往左上移（v 8..102、y 29..178），
-口袋面印兩道剪裁線：心形、U 形。先沿 U 形把整張明細葉剪掉（只剪口袋面），再闔上封面剪心形，留下左側約 6 mm、右側約 8 mm 與底部約 40 mm 的 U 形，成為裝香片的掛牌包。
+口袋面印兩道剪裁線：心形、U 形。先沿 U 形把整張明細頁剪掉（只剪口袋面），再闔上封面剪心形，留下左側約 6 mm、右側約 8 mm 與底部約 40 mm 的 U 形，成為裝香片的掛牌包。
 
 座標（mm）：
 - 闔起正面座標：P1 與 P2 的摺線在 x = 0，P3 的摺線在 x = 120。
 - 原心形印刷檔座標：正面 0..120、背面 -117.8..0，摺線 x = 0（kb/v23/v23_V4_print.svg）。
-- A 面（外側）攤平：P3 0..118（y 23..220）｜P2 118..238｜P1 238..358，黏貼片在 P2 下緣 118..236。
+- A 面（外側）攤平：P3 0..120｜P2 120..240｜P1 240..360（三頁皆 120 × 220），黏貼片在 P2 下緣 120..238。
 - B 面（內側）是 A 面左右鏡射：X_B = 358 - X_A。
 
 輸出：網站 partials（顏色用 CSS 變數）、各面 A4 實尺 PDF、展開刀模 PDF（預設酒紅配色）。
@@ -34,7 +34,7 @@ FONT = 'Noto Sans TC, Noto Sans CJK TC, sans-serif'
 CREAM, INK, GREY = '#F5F1E8', '#1D2B4A', '#595757'
 CUT, FOLD, BLEED, NOTE = '#1A1A1A', '#E60012', '#00A651', '#0068B7'
 Y3 = 23                       # 口袋口（P3 上緣）＝心形最上緣（2026-12-17 起；原本 51）
-KR, KB = 112, 167          # 明細葉剪除區：v 2..KR、y 23..KB（右側留 9、底部留 53 的 U 形）
+KR, KB = 112, 167          # 明細頁剪除區：v 2..KR、y 23..KB（右側留 9、底部留 53 的 U 形）
 CUT_S = 13.5   # 2026-12-17：拿掉「致」那一列（背面已有謹致），內容整體上移，卡片變矮
 CDX, CDY = -8, (Y3 + KB) / 2 - (66 + (149 - CUT_S) / 2) + 3.25   # 明細卡（原位 v16..110、y66..215，94 × 149）在剪除區內水平、垂直置中
 CUTM = 2.5                    # 明細剪裁框離卡片的邊距
@@ -76,22 +76,22 @@ card += f'<path d="{HP}" transform="translate({V.L + 3},70.5) scale(.03) transla
 CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 - CUT_S + CDY))
 cx0, cx1, cy0, cy1 = CARD
 kx0, kx1, ky0, ky1 = 8, KR, Y3, KB   # 2026-12-17：剪除區改成置中的方框（左右各留約 6～8 mm 的邊），上緣是頁面邊
-_unused = None   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 U 形
+_unused = None   # 整張明細頁剪掉：從左緣、上緣剪到框線，留下右側與底部的 U 形
 DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
 # 剪除區做成一張「要被剪掉的紙」：奶油色整頁、實線剪裁線（兩邊是頁面邊緣，不用線）
 sheet = f'<rect x="{kx0}" y="{ky0}" width="{kx1 - kx0}" height="{ky1 - ky0}" style="fill:{CREAM}"/>'
-guide_line = (f'<path d="M{kx0},{ky0} V{ky1} H{kx1} V{ky0}" fill="none" style="stroke:{L}" stroke-width="0.7"/>')
+guide_line = (f'<path d="M{kx0},{ky0} V{ky1} H{kx1} V{ky0} Z" fill="none" style="stroke:{L}" stroke-width="0.7"/>')
 tx = (cx0 + cx1) / 2
 GX, GS, GB = V.L + CDX, 5.8, 208   # 靠左（對齊明細表文字左緣）、行距、最後一行基線＝左頁落款基線（y 208）
 guide_txt = (t(GX, GB - 3 * GS, '三步，把這份心意帶回家', 3.2, 700, OG, 'start')
              + t(GX, GB - 2 * GS, '① 點收完畢，沿黃線剪下這頁明細，留下 U 形小口袋', 3.2, 400, OG, 'start')
              + t(GX, GB - GS, '② 闔上封面，沿心形外緣剪下，這顆心送給您', 3.2, 400, OG, 'start')
              + t(GX, GB, '③ 放進一片香片，掛上衣櫃，讓好心情陪著您', 3.2, 400, OG, 'start'))
-f5 = (f'<rect x="2" y="{Y3}" width="118" height="{220 - Y3}" style="fill:{G}"/>' + sheet
+f5 = (f'<rect x="0" y="0" width="120" height="220" style="fill:{G}"/>' + sheet
       + f'<g transform="translate({CDX},{CDY})">{card}</g>' + guide_line + guide_txt)
 
 # 第 5 面兩道剪裁的聯集（給 3D：剪下心形後，口袋面那塊要一起被剪掉）
-p3box = Polygon(R(2, Y3, 120, 220)) if 'R' in globals() else Polygon([(2, Y3), (120, Y3), (120, 220), (2, 220)])
+p3box = Polygon([(0, 0), (120, 0), (120, 220), (0, 220)])
 from shapely import affinity
 heart_v = affinity.scale(heart, xfact=-1, yfact=1, origin=(0, 0))
 cutrect = Polygon([(kx0, ky0), (kx1, ky0), (kx1, ky1), (kx0, ky1)])
@@ -99,7 +99,7 @@ hole = unary_union([heart_v.intersection(p3box), cutrect.intersection(p3box)])
 def hole_path(g, mirror):
     out = []
     for gg in (g.geoms if hasattr(g, 'geoms') else [g]):
-        pts = [((118 - (x - 2) if mirror else (x - 2)) * 3.7795, (y - Y3) * 3.7795) for x, y in list(gg.exterior.coords)[:-1]]
+        pts = [(((120 - x) if mirror else x) * 3.7795, y * 3.7795) for x, y in list(gg.exterior.coords)[:-1]]
         out.append('M' + 'L'.join(f'{x:.1f},{y:.1f}' for x, y in pts) + 'Z')
     return ''.join(out)
 HOLE_F, HOLE_B = hole_path(hole, False), hole_path(hole, True)
@@ -132,7 +132,7 @@ def face(vb, body, w, h): return f'<svg width="{w}mm" height="{h}mm" viewBox="{v
 pieces = [
   ('p2', 'left:0mm;top:0mm;width:120mm;height:220mm', face('0 0 120 220', '<use href="#h3-f4"/>', 120, 220), face('-120 0 120 220', clip_use('h3v-3', -120, 120), 120, 220)),
   ('bills', 'left:4mm;top:59mm;width:74mm;height:160mm', face('4 59 74 160', ''.join(f'<rect x="{4 + i * 1.5}" y="59" width="70" height="160" rx="1.2" fill="#8DBF9A" stroke="#5E8F6B" stroke-width="0.3"/>' for i in range(3)) + f'<text x="41" y="140" font-family="{FONT}" font-size="6" font-weight="700" fill="#3F6B4C" text-anchor="middle">NT$1000</text>', 74, 160), face('4 59 74 160', '', 74, 160)),
-  ('p3', f'left:2mm;top:{Y3}mm;width:118mm;height:{220 - Y3}mm', face(f'2 {Y3} 118 {220 - Y3}', '<use href="#h3-f5"/>', 118, 220 - Y3), face(f'0 {Y3} 118 {220 - Y3}', f'<rect x="0" y="{Y3}" width="118" height="{220 - Y3}" fill="#FBFAF7"/>', 118, 220 - Y3)),
+  ('p3', 'left:0mm;top:0mm;width:120mm;height:220mm', face('0 0 120 220', '<use href="#h3-f5"/>', 120, 220), face('0 0 120 220', '<rect x="0" y="0" width="120" height="220" fill="#FBFAF7"/>', 120, 220)),
   ('flap', 'left:2mm;top:220mm;width:118mm;height:14mm;transform-origin:50% 0%', face('2 220 118 14', '<polygon points="2,220 120,220 102,234 20,234" fill="#FBFAF7" stroke="#C9C3B6" stroke-width="0.3"/>', 118, 14), face('2 220 118 14', '<polygon points="2,220 120,220 102,234 20,234" fill="#FBFAF7"/>', 118, 14)),
   ('p1', 'left:0mm;top:0mm;width:120mm;height:220mm', face('0 0 120 220', clip_use('h3v-1', 0, 120), 120, 220), face('0 0 120 220', '<use href="#h3-f2"/>', 120, 220)),
 ]
@@ -162,23 +162,23 @@ def outline(polys):
 
 R = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 # A 面（外側）
-A3, A2, A1 = R(0, Y3, 118, 220), R(118, 0, 238, 220), R(238, 0, 358, 220)
-AF = [(118, 220), (236, 220), (218, 234), (136, 234)]
+A3, A2, A1 = R(0, 0, 120, 220), R(120, 0, 240, 220), R(240, 0, 360, 220)
+AF = [(120, 220), (238, 220), (220, 234), (138, 234)]
 cutA, bleedA, _ = outline([A3, A2, A1, AF])
 sideA = (f'<path d="{outline([A3, A2, A1])[1]}" style="fill:{G}"/>'
-         f'<clipPath id="h3a-21"><rect x="118" y="0" width="240" height="220"/></clipPath><g clip-path="url(#h3a-21)"><g transform="translate(238,0)">{USE}</g></g>'
-         f'<g transform="translate(-2,0)"><use href="#h3-f5"/></g>'
+         f'<clipPath id="h3a-21"><rect x="120" y="0" width="240" height="220"/></clipPath><g clip-path="url(#h3a-21)"><g transform="translate(240,0)">{USE}</g></g>'
+         f'<use href="#h3-f5"/>'
          f'<polygon points="{P(AF)}" fill="url(#h3-hatch)"/>'
          f'<path d="{bleedA}" fill="none" stroke="{BLEED}" stroke-width="0.35"/><path d="{cutA}" fill="none" stroke="{CUT}" stroke-width="0.45"/>'
-         f'<use href="#h3-heart" transform="translate(238,0)" fill="none" stroke="{FOLD}" stroke-width="0.35" stroke-dasharray="1 0.6"/>'
-         + ''.join(f'<path d="M{a},{b} L{c},{d}" stroke="{FOLD}" stroke-width="0.45" stroke-dasharray="2 1.5"/>' for a, b, c, d in [(118, Y3, 118, 220), (238, 0, 238, 220), (118, 220, 236, 220)])
-         + t(59, 250, '面 5　明細卡', 3.4, 700, '#333') + t(59, 256, '摺進來成為口袋，打開封面後看到', 3, 400, '#333')
-         + t(178, 250, '面 3　背面', 3.4, 700, '#333') + t(178, 241, '黏貼片：不印墨、上膠', 3, 400, NOTE)
-         + t(298, 250, '面 1　封面', 3.4, 700, '#333') + t(298, 256, '闔起來時最外層', 3, 400, '#333')
-         + dim(0, -10, 358, -10, '358') + dim(0, -4.5, 118, -4.5, '118') + dim(118, -4.5, 238, -4.5, '120') + dim(238, -4.5, 358, -4.5, '120')
-         + dim(365, 0, 365, 220, '220') + dim(372, 0, 372, 234, '234') + dim(-8, Y3, -8, 220, str(220 - Y3)) + legend(0, 268))
+         f'<use href="#h3-heart" transform="translate(240,0)" fill="none" stroke="{FOLD}" stroke-width="0.35" stroke-dasharray="1 0.6"/>'
+         + ''.join(f'<path d="M{a},{b} L{c},{d}" stroke="{FOLD}" stroke-width="0.45" stroke-dasharray="2 1.5"/>' for a, b, c, d in [(120, 0, 120, 220), (240, 0, 240, 220), (120, 220, 238, 220)])
+         + t(60, 250, '面 5　明細卡', 3.4, 700, '#333') + t(60, 256, '摺進來成為口袋，打開封面後看到', 3, 400, '#333')
+         + t(180, 250, '面 3　背面', 3.4, 700, '#333') + t(180, 241, '黏貼片：不印墨、上膠', 3, 400, NOTE)
+         + t(300, 250, '面 1　封面', 3.4, 700, '#333') + t(300, 256, '闔起來時最外層', 3, 400, '#333')
+         + dim(0, -10, 360, -10, '360') + dim(0, -4.5, 120, -4.5, '120') + dim(120, -4.5, 240, -4.5, '120') + dim(240, -4.5, 360, -4.5, '120')
+         + dim(365, 0, 365, 220, '220') + dim(372, 0, 372, 234, '234') + dim(-8, 0, -8, 220, '220') + legend(0, 268))
 # B 面（內側）
-B1, B2, B3 = R(0, 0, 120, 220), R(120, 0, 240, 220), R(240, Y3, 358, 220)
+B1, B2, B3 = R(0, 0, 120, 220), R(120, 0, 240, 220), R(240, 0, 360, 220)
 BF = [(122, 220), (240, 220), (222, 234), (140, 234)]
 cutB, bleedB, _ = outline([B1, B2, B3, BF])
 sideB = (f'<path d="{outline([B1, B2])[1]}" style="fill:{G}"/>'
@@ -186,11 +186,11 @@ sideB = (f'<path d="{outline([B1, B2])[1]}" style="fill:{G}"/>'
          f'<polygon points="{P(B3)}" fill="url(#h3-hatch)" opacity=".55"/><polygon points="{P(BF)}" fill="url(#h3-hatch)"/>'
          f'<path d="{bleedB}" fill="none" stroke="{BLEED}" stroke-width="0.35"/><path d="{cutB}" fill="none" stroke="{CUT}" stroke-width="0.45"/>'
          f'<use href="#h3-heart" transform="translate(120,0) scale(-1,1)" fill="none" stroke="{FOLD}" stroke-width="0.35" stroke-dasharray="1 0.6"/>'
-         + ''.join(f'<path d="M{a},{b} L{c},{d}" stroke="{FOLD}" stroke-width="0.45" stroke-dasharray="2 1.5"/>' for a, b, c, d in [(120, 0, 120, 220), (240, Y3, 240, 220), (122, 220, 240, 220)])
+         + ''.join(f'<path d="M{a},{b} L{c},{d}" stroke="{FOLD}" stroke-width="0.45" stroke-dasharray="2 1.5"/>' for a, b, c, d in [(120, 0, 120, 220), (240, 0, 240, 220), (122, 220, 240, 220)])
          + t(60, 250, '面 2　謝詞', 3.4, 700, '#333') + t(60, 256, '兩頁內側不印心形；謝詞橫排在心尖下方', 3, 400, '#333')
          + t(180, 250, '面 4　內頁', 3.4, 700, '#333') + t(180, 241, '黏貼片：不印墨、上膠', 3, 400, NOTE)
          + t(299, 250, '面 6　不印墨', 3.4, 700, NOTE) + t(299, 256, '朝內貼在面 4 上，看不到', 3, 400, '#333')
-         + dim(0, -10, 358, -10, '358') + dim(0, -4.5, 120, -4.5, '120') + dim(120, -4.5, 240, -4.5, '120') + dim(240, -4.5, 358, -4.5, '118')
+         + dim(0, -10, 360, -10, '360') + dim(0, -4.5, 120, -4.5, '120') + dim(120, -4.5, 240, -4.5, '120') + dim(240, -4.5, 360, -4.5, '120')
          + dim(365, 0, 365, 220, '220') + dim(372, 0, 372, 234, '234') + legend(0, 268))
 sheet = lambda cls, label, body: f'<svg class="cz-dl {cls}" viewBox="-14 -18 396 292" role="img" aria-label="{label}" xmlns="http://www.w3.org/2000/svg">{body}</svg>'
 web_print = (f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{HATCH}</defs></svg>'
@@ -220,7 +220,7 @@ def a4(n, name, poly, inner, w, desc):
     body = (f'<g transform="translate({ox},{oy})"><clipPath id="k"><polygon points="{P(poly)}"/></clipPath><g clip-path="url(#k)">{inner}</g>'
             f'<polygon points="{P(poly)}" fill="none" stroke="#222" stroke-width="0.2"/></g>'
             + t(105, 20, f'東海餐旅酬勞袋（心形三摺）　第 {n} 面（{name}）實際尺寸', 4.2, 400, '#222')
-            + t(105, 26, f'整面 {w} × {220 - (Y3 if n in "56" else 0)} mm　{desc}', 3, 400, GREY)
+            + t(105, 26, f'整面 {w} × 220 mm　{desc}', 3, 400, GREY)
             + t(105, 31, '列印時請選「實際大小 100%」，勿選「符合頁面」', 3, 400, GREY)
             + f'<path d="M55,276 H155" stroke="#222" stroke-width="0.25"/>{bar}' + t(55, 288, '0', 2.6, 400, '#222') + t(105, 288, '50', 2.6, 400, '#222')
             + t(160, 288, '100 mm（量尺，應剛好 10 cm）', 2.6, 400, '#222', 'start'))
@@ -229,8 +229,8 @@ a4('1', '封面', R(0, 0, 120, 220), USE, 120, '原心形信封的正面圖；�
 a4('2', '謝詞', R(0, 0, 120, 220), '<use href="#h3-f2"/>', 120, '掀開封面後的左頁')
 a4('3', '背面', R(0, 0, 120, 220), f'<g transform="translate(120,0)">{USE}</g>', 120, '原心形信封的背面圖')
 a4('4', '內頁', R(0, 0, 120, 220), '<use href="#h3-f4"/>', 120, '口袋後方，口袋口上方露出')
-a4('5', '明細卡', R(0, Y3, 118, 220), '<g transform="translate(-2,0)"><use href="#h3-f5"/></g>', 118, '口袋正面，打開封面後看到')
-a4('6', '口袋背面', R(0, Y3, 118, 220), '', 118, '不印墨：朝內貼在第 4 面上')
+a4('5', '明細卡', R(0, 0, 120, 220), '<use href="#h3-f5"/>', 120, '口袋正面，打開封面後看到')
+a4('6', '口袋背面', R(0, 0, 120, 220), '', 120, '不印墨：朝內貼在第 4 面上')
 # 展開刀模（A3 橫式 1:1）
 for side, body in (('A面外側', sideA), ('B面內側', sideB)):
     pdf(f"東海餐旅心形信封 展開刀模 {side} A3實際尺寸", f"<g transform=\"translate(16,26)\">{body}</g>"

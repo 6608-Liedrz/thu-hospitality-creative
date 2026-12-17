@@ -42,7 +42,7 @@ const HEARTM = {
     part(heartEl, 'p3').style.transform = `translateZ(.6mm) rotateY(${180 * (1 - p3)}deg)`;
     part(heartEl, 'p1').style.transform = `translateZ(1.2mm) rotateY(${-180 * (1 - p1)}deg)`;
     const b = part(heartEl, 'bills');
-    const out = c01(this.cut2 / .4);   // 剪掉明細葉之前，鈔票先被客人抽出來
+    const out = c01(this.cut2 / .4);   // 剪掉明細頁之前，鈔票先被客人抽出來
     b.style.transform = `translateZ(.3mm) translateY(${-90 * (1 - bill) - 150 * out}mm)`; b.style.opacity = c01(bill * 4) * (1 - out);
     // 剪下心形：先把兩層心形往左滑出口袋（a），再往前移、把背面那半張攤開成一整顆心（b）
     const torn = this.tear > .001, a = easeIO(c01(this.tear / .45)), bb = easeIO(c01((this.tear - .45) / .55));
@@ -64,7 +64,7 @@ const HEARTM = {
     const p3r = c01(p * 3), p3 = c01((p3r - .4) / .6), fl = c01(p3r / .4), p1 = c01(p * 3 - 2);
     const a = easeIO(c01(this.tear / .45)), bb = easeIO(c01((this.tear - .45) / .55));
     const x0 = -120 * (1 - p1), cx = -TEAR_X * a + Math.min(0, 94 * Math.cos(Math.PI * bb));
-    return { x0: this.tear > .001 ? Math.min(x0, cx - 4) : x0, x1: 120 + 118 * (1 - p3), y0: -52 * easeIO(this.hang), y1: 220 + 14 * (1 - fl) + 36 * easeIO(c01((this.cut2 - .3) / .7)) };
+    return { x0: this.tear > .001 ? Math.min(x0, cx - 4) : x0, x1: 120 + 120 * (1 - p3), y0: -52 * easeIO(this.hang), y1: 220 + 14 * (1 - fl) + 36 * easeIO(c01((this.cut2 - .3) / .7)) };
   },
   setSkin(k) {
     const sk = HSKIN[k]; this.skin = k;
@@ -73,7 +73,7 @@ const HEARTM = {
     q('#vw-skinname').textContent = sk.name;
   }
 };
-part(heartEl, 'p3').style.transformOrigin = '118mm 98.5mm';
+part(heartEl, 'p3').style.transformOrigin = '120mm 110mm';
 part(heartEl, 'p1').style.transformOrigin = '0mm 110mm';
 
 /* ---------- 心形剪裁：剪下的卡片、封面與背面的缺口、衣櫃桿 ---------- */
@@ -91,7 +91,7 @@ function setHole(on) {
   HOLES.forEach(([f, d]) => { f.style.clipPath = on ? `path(evenodd,'${RECT}${d}')` : ''; });
   HC.card.style.visibility = on ? 'visible' : 'hidden';
 }
-const P3 = part(heartEl, 'p3'), HOLE_F = P3.dataset.holeF, HOLE_B = P3.dataset.holeB, RECT3 = `M0,0H${(118 * MMPX).toFixed(1)}V${(197 * MMPX).toFixed(1)}H0Z`;
+const P3 = part(heartEl, 'p3'), HOLE_F = P3.dataset.holeF, HOLE_B = P3.dataset.holeB, RECT3 = `M0,0H${(120 * MMPX).toFixed(1)}V${(220 * MMPX).toFixed(1)}H0Z`;
 function setHole2(on) {
   [['front', HOLE_F], ['back', HOLE_B]].forEach(([sd, d]) => { faceOf(P3, sd).style.clipPath = on ? `path(evenodd,'${RECT3}${d}')` : ''; });
   HC.dcard.style.visibility = on ? 'visible' : 'hidden';
@@ -140,9 +140,9 @@ dimLayer(pocketEl, [-140, -32, 410, 292],
   [[0, 220, 247, '220'], [0, 234, 257, '含黏貼片 234']],
   '闔起 120 × 220 mm｜攤平 356 × 234 mm｜四周出血 3 mm');
 dimLayer(heartEl, [-140, -32, 410, 292],
-  [[-120, 238, -18, '攤平寬 358 mm'], [-120, 0, -7, '120'], [0, 120, -7, '120'], [120, 238, -7, '118']],
-  [[0, 220, 247, '220'], [0, 234, 257, '含黏貼片 234'], [23, 220, 228, '口袋 197']],
-  '闔起 120 × 220 mm｜攤平 358 × 234 mm｜四周出血 3 mm');
+  [[-120, 240, -18, '攤平寬 360 mm'], [-120, 0, -7, '120'], [0, 120, -7, '120'], [120, 240, -7, '120']],
+  [[0, 220, 247, '220'], [0, 234, 257, '含黏貼片 234']],
+  '闔起 120 × 220 mm｜攤平 360 × 234 mm｜四周出血 3 mm');
 let dimsOn = false;
 const DIM_PAD = { x0: -26, x1: 30, y0: -42, y1: 22 };
 const extOf = p => { const e = M.extent(p); return dimsOn ? { x0: e.x0 + DIM_PAD.x0, x1: e.x1 + DIM_PAD.x1, y0: e.y0 + DIM_PAD.y0, y1: e.y1 + DIM_PAD.y1 } : e; };
@@ -226,7 +226,7 @@ function animTo(key, to, done, ms) {
   const dur = reduce.matches ? 1 : (ms || 420 + 900 * Math.abs(to - from));
   fold = { key, from, to, t0: performance.now(), dur, done }; kick();
 }
-// 復原：先拿掉衣櫃桿，再放回心形，最後放回明細葉
+// 復原：先拿掉衣櫃桿，再放回心形，最後放回明細頁
 function restore(done) {
   if (M.hang > 1e-3) animTo('hang', 0, () => restore(done), 700);
   else if (M.tear > 1e-3) animTo('tear', 0, () => restore(done), 1300);
@@ -234,7 +234,7 @@ function restore(done) {
   else done && done();
 }
 const foldTo = p => done => restore(() => animTo('p', p, done));
-// 第一刀：打開封面、抽出鈔票，把整張明細葉剪掉（只剪口袋面）
+// 第一刀：打開封面、抽出鈔票，把整張明細頁剪掉（只剪口袋面）
 function cutOut(done) {
   const go = () => animTo('p', 2 / 3, () => { view('front'); animTo('cut2', 1, done, 1500); });
   if (M.hang > 1e-3) animTo('hang', 0, () => cutOut(done), 700);
@@ -250,7 +250,7 @@ function tearOut(done) {
 function hangUp(done) { tearOut(() => { view('hang'); animTo('hang', 1, done, 1200); }); }
 const PREP = [['攤平', foldTo(0)], ['摺成口袋', foldTo(1 / 3)], ['放入鈔票', foldTo(2 / 3)], ['蓋上封面', foldTo(1)]].map(([t, run]) => ({ t, g: 0, run }));
 POCKET.steps = [...PREP, { t: '打開封面', g: 1, run: foldTo(2 / 3) }];
-HEARTM.steps = [...PREP, { t: '剪掉明細葉', g: 1, run: cutOut }, { t: '剪下心形', g: 1, run: tearOut }, { t: '掛上衣櫃桿', g: 1, run: hangUp }];
+HEARTM.steps = [...PREP, { t: '剪掉明細頁', g: 1, run: cutOut }, { t: '剪下心形', g: 1, run: tearOut }, { t: '掛上衣櫃桿', g: 1, run: hangUp }];
 
 function markStep(i) {
   M.cur = i;
