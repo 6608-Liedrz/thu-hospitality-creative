@@ -43,7 +43,7 @@ const HEARTM = {
     part(heartEl, 'p1').style.transform = `translateZ(1.2mm) rotateY(${-180 * (1 - p1)}deg)`;
     const b = part(heartEl, 'bills');
     b.style.transform = `translateZ(.3mm) translateY(${-90 * (1 - bill)}mm)`; b.style.opacity = c01(bill * 4);
-    // 撕下心形：先把兩層心形往左滑出口袋（a），再往前移、把背面那半張攤開成一整顆心（b）
+    // 剪下心形：先把兩層心形往左滑出口袋（a），再往前移、把背面那半張攤開成一整顆心（b）
     const torn = this.tear > .001, a = easeIO(c01(this.tear / .45)), bb = easeIO(c01((this.tear - .45) / .55));
     if (torn !== this._torn) { this._torn = torn; setHole(torn); }
     HC.card.style.transform = `translate3d(${-TEAR_X * a}mm,${-4 * bb}mm,${18 * bb}mm)`;
@@ -70,7 +70,7 @@ const HEARTM = {
 part(heartEl, 'p3').style.transformOrigin = '118mm 84.5mm';
 part(heartEl, 'p1').style.transformOrigin = '0mm 110mm';
 
-/* ---------- 心形齒孔：撕下的卡片、封面與背面的缺口、衣櫃桿 ---------- */
+/* ---------- 心形剪裁：剪下的卡片、封面與背面的缺口、衣櫃桿 ---------- */
 const TEAR_X = 104;
 const HPTS = (() => { const n = (document.getElementById('h3-heart').getAttribute('d').match(/-?\d+(?:\.\d+)?/g) || []).map(Number), o = [];
   for (let i = 0; i + 1 < n.length; i += 2) o.push([n[i], n[i + 1]]); return o; })();
@@ -226,7 +226,7 @@ function tearOut(done) {
 function hangUp(done) { tearOut(() => { view('hang'); animTo('hang', 1, done, 1200); }); }
 const PREP = [['攤平', foldTo(0)], ['摺成口袋', foldTo(1 / 3)], ['放入鈔票', foldTo(2 / 3)], ['蓋上封面', foldTo(1)]].map(([t, run]) => ({ t, g: 0, run }));
 POCKET.steps = [...PREP, { t: '打開封面', g: 1, run: foldTo(2 / 3) }];
-HEARTM.steps = [...PREP, { t: '撕下心形', g: 1, run: tearOut }, { t: '掛上衣櫃桿', g: 1, run: hangUp }];
+HEARTM.steps = [...PREP, { t: '剪下心形', g: 1, run: tearOut }, { t: '掛上衣櫃桿', g: 1, run: hangUp }];
 
 function markStep(i) {
   M.cur = i;

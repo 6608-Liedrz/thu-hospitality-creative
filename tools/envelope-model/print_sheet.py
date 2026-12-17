@@ -122,7 +122,7 @@ dims2 = (dim(-117.8, -30, 140, -30, '257.8') + dim(-117.8, -25, 0, -25, '117.8')
          + dim(158, -20, 158, 240, '260') + dim(151, -20, 151, 0, '20') + dim(151, 0, 151, 220, '220') + dim(151, 220, 151, 240, '20')
          + t(-59, 252, '背面', 3.4, 700) + t(60, 252, '正面', 3.4, 700) + t(131, 252, '黏貼條', 3.4, 700)
          + t(60, 258, '封口蓋與底蓋連在正面，各 20 mm', 3, 400))
-legend2 = LEGEND(-117.8, 268) + (f'<path d="M-117.8,276 h8" stroke="{FOLD}" stroke-width="0.5" stroke-dasharray="1 0.6"/>' + t(-107.8, 277.1, '心形齒孔易撕線（穿過正背兩層，摺線那段不打孔）', 3, a='start'))
+legend2 = LEGEND(-117.8, 268) + (f'<path d="M-117.8,276 h8" stroke="{FOLD}" stroke-width="0.5" stroke-dasharray="1 0.6"/>' + t(-107.8, 277.1, '心形剪裁線（印線，非壓模；穿過正背兩層）', 3, a='start'))
 v2 = (f'<svg class="cz-dl" viewBox="-132 -40 304 322" role="img" aria-label="心形酬勞袋展開刀模圖" xmlns="http://www.w3.org/2000/svg">'
       f'<defs>{HATCH("hatch-lg")}</defs><use href="#heart-art"/>{layer}{dims2}{legend2}</svg>')
 # 12/16 起心形改為三摺結構，custom-print-v2.svg 改由 heart3.py 產生，這裡不再覆寫

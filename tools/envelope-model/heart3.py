@@ -6,7 +6,7 @@
 - 沿用明細卡（第 5 面）、直排謝詞與落款（第 2 面）、衣櫃吊牌（剪下心後本體可掛、口袋放香包）。
 
 結構推論：心形原本跨在正、背面之間的摺線上，所以 P1 的鉸鏈放在封面左邊（和 P2 相接），
-P3 的鉸鏈在右邊。心形齒孔穿過 P1 和 P2 兩層，撕下來是一整顆心；P3 不打孔。
+P3 的鉸鏈在右邊。心形剪裁線（只印線，不做齒孔壓模）印在 P1 和 P2 兩層，剪下來是一整顆心；P3 不打孔。
 心尖在 y ≈ 158，心尖以下到 220 的口袋兩面都完整，可以放香包。
 
 座標（mm）：
@@ -116,7 +116,7 @@ def legend(x, y):
             f'<path d="M0,0 h8" stroke="{CUT}" stroke-width="0.5"/>' + t(10, 1.1, '裁切線（刀模）', 3, 400, '#333', 'start')
             + f'<path d="M48,0 h8" stroke="{FOLD}" stroke-width="0.5" stroke-dasharray="2 1.5"/>' + t(58, 1.1, '摺線（壓線）', 3, 400, '#333', 'start')
             + f'<path d="M92,0 h8" stroke="{BLEED}" stroke-width="0.4"/>' + t(102, 1.1, '出血線 3 mm', 3, 400, '#333', 'start')
-            + f'<path d="M134,0 h8" stroke="{FOLD}" stroke-width="0.5" stroke-dasharray="1 0.6"/>' + t(144, 1.1, '心形齒孔線', 3, 400, '#333', 'start')
+            + f'<path d="M134,0 h8" stroke="{FOLD}" stroke-width="0.5" stroke-dasharray="1 0.6"/>' + t(144, 1.1, '心形剪裁線（印線，非壓模）', 3, 400, '#333', 'start')
             + f'<rect x="176" y="-2" width="7" height="4" fill="url(#h3-hatch)" stroke="{NOTE}" stroke-width="0.2"/>' + t(185, 1.1, '不印墨・上膠', 3, 400, '#333', 'start') + '</g>')
 def outline(polys):
     u = unary_union([Polygon(p) for p in polys])
@@ -150,7 +150,7 @@ sideB = (f'<path d="{outline([B1, B2])[1]}" style="fill:{G}"/>'
          f'<path d="{bleedB}" fill="none" stroke="{BLEED}" stroke-width="0.35"/><path d="{cutB}" fill="none" stroke="{CUT}" stroke-width="0.45"/>'
          f'<use href="#h3-heart" transform="translate(120,0) scale(-1,1)" fill="none" stroke="{FOLD}" stroke-width="0.35" stroke-dasharray="1 0.6"/>'
          + ''.join(f'<path d="M{a},{b} L{c},{d}" stroke="{FOLD}" stroke-width="0.45" stroke-dasharray="2 1.5"/>' for a, b, c, d in [(120, 0, 120, 220), (240, Y3, 240, 220), (122, 220, 240, 220)])
-         + t(60, 250, '面 2　謝詞', 3.4, 700, '#333') + t(60, 256, '撕下的心背面是奶油色，可以寫字', 3, 400, '#333')
+         + t(60, 250, '面 2　謝詞', 3.4, 700, '#333') + t(60, 256, '剪下的心背面是奶油色，可以寫字', 3, 400, '#333')
          + t(180, 250, '面 4　內頁', 3.4, 700, '#333') + t(180, 241, '黏貼片：不印墨、上膠', 3, 400, NOTE)
          + t(299, 250, '面 6　不印墨', 3.4, 700, NOTE) + t(299, 256, '朝內貼在面 4 上，看不到', 3, 400, '#333')
          + dim(0, -10, 358, -10, '358') + dim(0, -4.5, 120, -4.5, '120') + dim(120, -4.5, 240, -4.5, '120') + dim(240, -4.5, 358, -4.5, '118')
@@ -188,7 +188,7 @@ def a4(n, name, poly, inner, w, desc):
             + f'<path d="M55,276 H155" stroke="#222" stroke-width="0.25"/>{bar}' + t(55, 288, '0', 2.6, 400, '#222') + t(105, 288, '50', 2.6, 400, '#222')
             + t(160, 288, '100 mm（量尺，應剛好 10 cm）', 2.6, 400, '#222', 'start'))
     pdf(f'東海餐旅心形信封 第{n}面{name} A4實際尺寸', body)
-a4('1', '封面', R(0, 0, 120, 220), USE, 120, '原心形信封的正面圖；心形齒孔穿過第 1、3 面')
+a4('1', '封面', R(0, 0, 120, 220), USE, 120, '原心形信封的正面圖；心形剪裁線印在第 1、3 面')
 a4('2', '謝詞', R(0, 0, 120, 220), '<use href="#h3-f2"/>', 120, '掀開封面後的左頁')
 a4('3', '背面', R(0, 0, 120, 220), f'<g transform="translate(120,0)">{USE}</g>', 120, '原心形信封的背面圖')
 a4('4', '內頁', R(0, 0, 120, 220), '<use href="#h3-f4"/>', 120, '口袋後方，口袋口上方露出')
