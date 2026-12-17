@@ -34,7 +34,8 @@ FONT = 'Noto Sans TC, Noto Sans CJK TC, sans-serif'
 CREAM, INK, GREY = '#F5F1E8', '#1D2B4A', '#595757'
 CUT, FOLD, BLEED, NOTE = '#1A1A1A', '#E60012', '#00A651', '#0068B7'
 Y3 = 23                       # 口袋口（P3 上緣）＝心形最上緣（2026-12-17 起；原本 51）
-CDX, CDY = -8, -37             # 明細卡平移（原位 v16..110、y66..215 → v8..102、y29..178）
+KR, KB = 104.5, 180.5          # 明細葉剪除區：v 2..KR、y 23..KB（右側留 15.5、底部留 39.5 的 L 形）
+CDX, CDY = (2 + KR) / 2 - 63, (Y3 + KB) / 2 - 140.5   # 明細卡（原位 v16..110、y66..215，94 × 149）在剪除區內水平、垂直置中
 CUTM = 2.5                    # 明細剪裁框離卡片的邊距
 def P(pts): return ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
 
@@ -68,15 +69,20 @@ card, _ = V.card(pin='corner')
 card = card.replace(f'fill="{V.BLUE}"', f'style="fill:{M}"') if hasattr(V, 'BLUE') else card
 card = re.sub(r'(<text[^>]*?)fill="#0066A1"', rf'\1style="fill:{M}"', card)
 card = card.replace(f'font-family="{V.FONT}"', f'font-family="{FONT}"')
+card = re.sub(r'<circle cx="16" cy="66" r="2.0" fill="[^"]*"/>', '', card)   # 原本左上角的圓點拿掉，換成小愛心
+card += f'<path d="{HP}" transform="translate(21,70.5) scale(.03) translate(0,-90.7)" fill="#FDDB5D"/>'
 CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 + CDY))
 cx0, cx1, cy0, cy1 = CARD
-kx0, kx1, ky0, ky1 = 2, cx1 + CUTM, Y3, cy1 + CUTM   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 L 形
+kx0, kx1, ky0, ky1 = 2, KR, Y3, KB   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 L 形
 DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
-guide_under = (f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" style="stroke:{L}" stroke-width="0.6" {DASH}/>')
-guide_over = (f'<clipPath id="h3-cardclip"><rect x="{cx0}" y="{cy0}" width="{cx1 - cx0}" height="{cy1 - cy0}"/></clipPath>'
-              f'<g clip-path="url(#h3-cardclip)"><path d="{HP}" transform="scale(-1,1)" style="stroke:{G}" stroke-width="0.45" {DASH}/></g>')
+SCISSORS = ('<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.45" style="stroke:%s"><circle cx="-1.3" cy="-1.9" r="1"/><circle cx="1.3" cy="-1.9" r="1"/>'
+            '<path d="M-1.1,-1 L1.8,3.4 M1.1,-1 L-1.8,3.4"/></g>' % L)
+# 剪除區做成一張「要被剪掉的紙」：奶油色整頁、實線剪裁線（兩邊是頁面邊緣，不用線）、線上一把小剪刀
+sheet = f'<rect x="{kx0}" y="{ky0}" width="{kx1 - kx0}" height="{ky1 - ky0}" style="fill:{CREAM}"/>'
+guide_under = (sheet + f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" fill="none" style="stroke:{L}" stroke-width="0.7"/>'
+               f'<g transform="translate({kx1 + 5.5},{ky0 + 14}) rotate(180)">{SCISSORS}</g>')
 tx = (cx0 + cx1) / 2
-guide_txt = (t(tx, ky1 + 7, '剪裁順序', 3, 700, OG) + t(tx, ky1 + 13, '① 先沿 L 形虛線剪掉整張明細葉（只剪這一頁）', 2.8, 400, OG)
+guide_txt = (t(tx, ky1 + 7, '剪裁順序', 3, 700, OG) + t(tx, ky1 + 13, '① 先沿 L 形實線剪掉整張明細葉（只剪這一頁）', 2.8, 400, OG)
              + t(tx, ky1 + 18.5, '② 再闔上封面，沿封面上的心形剪下，交給客人', 2.8, 400, OG))
 f5 = (f'<rect x="2" y="{Y3}" width="118" height="{220 - Y3}" style="fill:{G}"/>' + guide_under
       + f'<g transform="translate({CDX},{CDY})">{card}</g>' + guide_txt)
