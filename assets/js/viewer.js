@@ -245,7 +245,7 @@ function cutOut(done) { tearOut(() => animTo('cut2', 1, done, 1300)); }
 function hangUp(done) { cutOut(() => { view('hang'); animTo('hang', 1, done, 1200); }); }
 const PREP = [['攤平', foldTo(0)], ['摺成口袋', foldTo(1 / 3)], ['放入鈔票', foldTo(2 / 3)], ['蓋上封面', foldTo(1)]].map(([t, run]) => ({ t, g: 0, run }));
 POCKET.steps = [...PREP, { t: '打開封面', g: 1, run: foldTo(2 / 3) }];
-HEARTM.steps = [...PREP, { t: '剪下心形', g: 1, run: tearOut }, { t: '剪掉明細', g: 1, run: cutOut }, { t: '掛上衣櫃桿', g: 1, run: hangUp }];
+HEARTM.steps = [...PREP, { t: '剪下心形', g: 1, run: tearOut }, { t: '剪掉明細葉', g: 1, run: cutOut }, { t: '掛上衣櫃桿', g: 1, run: hangUp }];
 
 function markStep(i) {
   M.cur = i;

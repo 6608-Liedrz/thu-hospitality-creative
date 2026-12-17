@@ -8,7 +8,7 @@
 結構推論：心形原本跨在正、背面之間的摺線上，所以 P1 的鉸鏈放在封面左邊（和 P2 相接），
 P3 的鉸鏈在右邊。心形剪裁線（只印線，不做齒孔壓模）印在 P1 和 P2 兩層，剪下來是一整顆心；P3（面 5）另印心形與明細框兩道剪裁線。
 2026-12-17 修改：P3（面 5）拉高到心形最上緣 y = 23，明細卡寬度不變、往左上移（v 8..102、y 29..178），
-口袋面印兩道剪裁線：心形、明細框。先剪心形，再剪掉明細；明細框以下剩約 40 mm 的口袋可放香包。
+口袋面印兩道剪裁線：心形、L 形。先剪心形，再沿 L 形把整張明細葉剪掉，留下右側約 15 mm 與底部約 40 mm 的 L 形，成為裝香片的掛牌包。
 
 座標（mm）：
 - 闔起正面座標：P1 與 P2 的摺線在 x = 0，P3 的摺線在 x = 120。
@@ -70,16 +70,16 @@ card = re.sub(r'(<text[^>]*?)fill="#0066A1"', rf'\1style="fill:{M}"', card)
 card = card.replace(f'font-family="{V.FONT}"', f'font-family="{FONT}"')
 CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 + CDY))
 cx0, cx1, cy0, cy1 = CARD
-kx0, kx1, ky0, ky1 = cx0 - CUTM, cx1 + CUTM, cy0 - CUTM, cy1 + CUTM
+kx0, kx1, ky0, ky1 = 2, cx1 + CUTM, Y3, cy1 + CUTM   # 整張明細葉剪掉：從左緣、上緣剪到框線，留下右側與底部的 L 形
 DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
 guide_under = (f'<clipPath id="h3-p3clip"><rect x="2" y="{Y3}" width="118" height="{220 - Y3}"/></clipPath><g clip-path="url(#h3-p3clip)">'
                f'<path d="{HP}" transform="scale(-1,1)" style="stroke:{L}" stroke-width="0.5" {DASH}/>'
-               f'<rect x="{kx0}" y="{ky0}" width="{kx1 - kx0}" height="{ky1 - ky0}" rx="1.5" style="stroke:{L}" stroke-width="0.5" {DASH}/></g>')
+               f'<path d="M{kx1},{ky0} V{ky1} H{kx0}" style="stroke:{L}" stroke-width="0.6" {DASH}/></g>')
 guide_over = (f'<clipPath id="h3-cardclip"><rect x="{cx0}" y="{cy0}" width="{cx1 - cx0}" height="{cy1 - cy0}"/></clipPath>'
               f'<g clip-path="url(#h3-cardclip)"><path d="{HP}" transform="scale(-1,1)" style="stroke:{G}" stroke-width="0.45" {DASH}/></g>')
 tx = (cx0 + cx1) / 2
 guide_txt = (t(tx, ky1 + 7, '剪裁順序', 3, 700, OG) + t(tx, ky1 + 13, '① 先沿心形虛線剪下，交給客人', 2.8, 400, OG)
-             + t(tx, ky1 + 18.5, '② 再沿外框虛線剪掉明細，讓吊掛開口完整', 2.8, 400, OG))
+             + t(tx, ky1 + 18.5, '② 再沿 L 形虛線剪掉整張明細葉，留下右側與底部', 2.8, 400, OG))
 f5 = (f'<rect x="2" y="{Y3}" width="118" height="{220 - Y3}" style="fill:{G}"/>' + guide_under
       + f'<g transform="translate({CDX},{CDY})">{card}</g>' + guide_over + guide_txt)
 
