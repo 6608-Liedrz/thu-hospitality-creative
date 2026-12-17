@@ -7,7 +7,6 @@
 
   /* 從摺疊模型複製單一面的 SVG */
   const face = sel => { const n = document.querySelector(sel).cloneNode(true); n.querySelectorAll('.num').forEach(e => e.remove()); n.removeAttribute('width'); n.removeAttribute('height'); n.setAttribute('aria-hidden', 'true'); return n; };
-  const cov = face('#p1 .front svg'); $('cover').append(cov);
   const card = face('#p3 .front svg'); card.setAttribute('viewBox', '10 60 106 162'); $('detail').append(card);
   const pk = face('#p3 .front svg'); $('pocket').append(pk);
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
