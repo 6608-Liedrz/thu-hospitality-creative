@@ -6,13 +6,14 @@
 - 沿用明細卡（第 5 面）、直排謝詞與落款（第 2 面）、衣櫃吊牌（剪下心後本體可掛、口袋放香包）。
 
 結構推論：心形原本跨在正、背面之間的摺線上，所以 P1 的鉸鏈放在封面左邊（和 P2 相接），
-P3 的鉸鏈在右邊。心形剪裁線（只印線，不做齒孔壓模）印在 P1 和 P2 兩層，剪下來是一整顆心；P3 不打孔。
-心尖在 y ≈ 158，心尖以下到 220 的口袋兩面都完整，可以放香包。
+P3 的鉸鏈在右邊。心形剪裁線（只印線，不做齒孔壓模）印在 P1 和 P2 兩層，剪下來是一整顆心；P3（面 5）另印心形與明細框兩道剪裁線。
+2026-12-17 修改：P3（面 5）拉高到心形最上緣 y = 23，明細卡寬度不變、往左上移（v 8..102、y 29..178），
+口袋面印兩道剪裁線：心形、明細框。先剪心形，再剪掉明細；明細框以下剩約 40 mm 的口袋可放香包。
 
 座標（mm）：
 - 闔起正面座標：P1 與 P2 的摺線在 x = 0，P3 的摺線在 x = 120。
 - 原心形印刷檔座標：正面 0..120、背面 -117.8..0，摺線 x = 0（kb/v23/v23_V4_print.svg）。
-- A 面（外側）攤平：P3 0..118（y 51..220）｜P2 118..238｜P1 238..358，黏貼片在 P2 下緣 118..236。
+- A 面（外側）攤平：P3 0..118（y 23..220）｜P2 118..238｜P1 238..358，黏貼片在 P2 下緣 118..236。
 - B 面（內側）是 A 面左右鏡射：X_B = 358 - X_A。
 
 輸出：網站 partials（顏色用 CSS 變數）、各面 A4 實尺 PDF、展開刀模 PDF（預設酒紅配色）。
@@ -32,7 +33,9 @@ os.makedirs(PDF, exist_ok=True)
 FONT = 'Noto Sans TC, Noto Sans CJK TC, sans-serif'
 CREAM, INK, GREY = '#F5F1E8', '#1D2B4A', '#595757'
 CUT, FOLD, BLEED, NOTE = '#1A1A1A', '#E60012', '#00A651', '#0068B7'
-Y3 = 51                       # 口袋口（P3 上緣）
+Y3 = 23                       # 口袋口（P3 上緣）＝心形最上緣（2026-12-17 起；原本 51）
+CDX, CDY = -8, -37             # 明細卡平移（原位 v16..110、y66..215 → v8..102、y29..178）
+CUTM = 2.5                    # 明細剪裁框離卡片的邊距
 def P(pts): return ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
 
 # ---- 心形外框（簡化成約 300 點），座標同原印刷檔 ----
@@ -60,13 +63,40 @@ for i, c in enumerate(V.S.L2):
 f2 += t(8, 208, V.S.SIGN, 3.2, 700, OG, 'start', 'letter-spacing="0.13"')
 # 面 4：P2 內頁（打開後右頁，左邊 v = 0 接 P1）。心形在 v 0..94，口袋上緣以上露出
 f4 = f'<rect x="0" y="0" width="120" height="220" style="fill:{G}"/><path d="{HP}" transform="scale(-1,1)" style="fill:{CREAM}" opacity=".96"/>'
-# 面 5：P3 口袋面（打開後疊在面 4 上，v 2..120、y 51..220）：明細卡＋口袋口下一道線稿色細線
+# 面 5：P3 口袋面（打開後疊在面 4 上，v 2..120、y 23..220）：明細卡＋心形與明細框剪裁線
 card, _ = V.card(pin='corner')
 card = card.replace(f'fill="{V.BLUE}"', f'style="fill:{M}"') if hasattr(V, 'BLUE') else card
 card = re.sub(r'(<text[^>]*?)fill="#0066A1"', rf'\1style="fill:{M}"', card)
 card = card.replace(f'font-family="{V.FONT}"', f'font-family="{FONT}"')
-f5 = (f'<rect x="2" y="{Y3}" width="118" height="{220 - Y3}" style="fill:{G}"/>'
-      f'<path d="M2,{Y3 + 4} H120" style="stroke:{L}" stroke-width="0.6"/>' + card)
+CARD = (CX := (16 + CDX, 110 + CDX, 66 + CDY, 215 + CDY))
+cx0, cx1, cy0, cy1 = CARD
+kx0, kx1, ky0, ky1 = cx0 - CUTM, cx1 + CUTM, cy0 - CUTM, cy1 + CUTM
+DASH = 'stroke-dasharray="1.6 1.2" stroke-linecap="round" fill="none"'
+guide_under = (f'<clipPath id="h3-p3clip"><rect x="2" y="{Y3}" width="118" height="{220 - Y3}"/></clipPath><g clip-path="url(#h3-p3clip)">'
+               f'<path d="{HP}" transform="scale(-1,1)" style="stroke:{L}" stroke-width="0.5" {DASH}/>'
+               f'<rect x="{kx0}" y="{ky0}" width="{kx1 - kx0}" height="{ky1 - ky0}" rx="1.5" style="stroke:{L}" stroke-width="0.5" {DASH}/></g>')
+guide_over = (f'<clipPath id="h3-cardclip"><rect x="{cx0}" y="{cy0}" width="{cx1 - cx0}" height="{cy1 - cy0}"/></clipPath>'
+              f'<g clip-path="url(#h3-cardclip)"><path d="{HP}" transform="scale(-1,1)" style="stroke:{G}" stroke-width="0.45" {DASH}/></g>')
+tx = (cx0 + cx1) / 2
+guide_txt = (t(tx, ky1 + 7, '剪裁順序', 3, 700, OG) + t(tx, ky1 + 13, '① 先沿心形虛線剪下，交給客人', 2.8, 400, OG)
+             + t(tx, ky1 + 18.5, '② 再沿外框虛線剪掉明細，讓吊掛開口完整', 2.8, 400, OG))
+f5 = (f'<rect x="2" y="{Y3}" width="118" height="{220 - Y3}" style="fill:{G}"/>' + guide_under
+      + f'<g transform="translate({CDX},{CDY})">{card}</g>' + guide_over + guide_txt)
+
+# 第 5 面兩道剪裁的聯集（給 3D：剪下心形後，口袋面那塊要一起被剪掉）
+p3box = Polygon(R(2, Y3, 120, 220)) if 'R' in globals() else Polygon([(2, Y3), (120, Y3), (120, 220), (2, 220)])
+from shapely import affinity
+heart_v = affinity.scale(heart, xfact=-1, yfact=1, origin=(0, 0))
+cutrect = Polygon([(kx0, ky0), (kx1, ky0), (kx1, ky1), (kx0, ky1)])
+hole = unary_union([heart_v.intersection(p3box), cutrect.intersection(p3box)])
+def hole_path(g, mirror):
+    out = []
+    for gg in (g.geoms if hasattr(g, 'geoms') else [g]):
+        pts = [((118 - (x - 2) if mirror else (x - 2)) * 3.7795, (y - Y3) * 3.7795) for x, y in list(gg.exterior.coords)[:-1]]
+        out.append('M' + 'L'.join(f'{x:.1f},{y:.1f}' for x, y in pts) + 'Z')
+    return ''.join(out)
+HOLE_F, HOLE_B = hole_path(hole, False), hole_path(hole, True)
+print('P3 hole bounds', [round(v, 1) for v in hole.bounds], '口袋剩餘高度', round(220 - ky1, 1))
 
 # 原心形印刷圖：正面 0..120（第 1 面）、背面 -120..0（第 3 面），用 <use href="#heart-art">
 USE = '<use href="#heart-art"/>'
@@ -99,7 +129,7 @@ pieces = [
   ('flap', 'left:2mm;top:220mm;width:118mm;height:14mm;transform-origin:50% 0%', face('2 220 118 14', '<polygon points="2,220 120,220 102,234 20,234" fill="#FBFAF7" stroke="#C9C3B6" stroke-width="0.3"/>', 118, 14), face('2 220 118 14', '<polygon points="2,220 120,220 102,234 20,234" fill="#FBFAF7"/>', 118, 14)),
   ('p1', 'left:0mm;top:0mm;width:120mm;height:220mm', face('0 0 120 220', clip_use('h3v-1', 0, 120), 120, 220), face('0 0 120 220', '<use href="#h3-f2"/>', 120, 220)),
 ]
-html = ''.join(f'<div class="piece" data-part="{n}" style="{st}"><div class="face front">{a}</div><div class="face back">{b}</div></div>' for n, st, a, b in pieces)
+html = ''.join(f'<div class="piece" data-part="{n}"' + (f' data-hole-f="{HOLE_F}" data-hole-b="{HOLE_B}"' if n == 'p3' else '') + f' style="{st}"><div class="face front">{a}</div><div class="face back">{b}</div></div>' for n, st, a, b in pieces)
 open(PART + 'heart3-viewer.html', 'w').write(html)
 
 # ---- 展開刀模（A 面、B 面），網站與 PDF 共用 ----
@@ -139,7 +169,7 @@ sideA = (f'<path d="{outline([A3, A2, A1])[1]}" style="fill:{G}"/>'
          + t(178, 250, '面 3　背面', 3.4, 700, '#333') + t(178, 241, '黏貼片：不印墨、上膠', 3, 400, NOTE)
          + t(298, 250, '面 1　封面', 3.4, 700, '#333') + t(298, 256, '闔起來時最外層', 3, 400, '#333')
          + dim(0, -10, 358, -10, '358') + dim(0, -4.5, 118, -4.5, '118') + dim(118, -4.5, 238, -4.5, '120') + dim(238, -4.5, 358, -4.5, '120')
-         + dim(365, 0, 365, 220, '220') + dim(372, 0, 372, 234, '234') + dim(-8, Y3, -8, 220, '169') + legend(0, 268))
+         + dim(365, 0, 365, 220, '220') + dim(372, 0, 372, 234, '234') + dim(-8, Y3, -8, 220, str(220 - Y3)) + legend(0, 268))
 # B 面（內側）
 B1, B2, B3 = R(0, 0, 120, 220), R(120, 0, 240, 220), R(240, Y3, 358, 220)
 BF = [(122, 220), (240, 220), (222, 234), (140, 234)]
